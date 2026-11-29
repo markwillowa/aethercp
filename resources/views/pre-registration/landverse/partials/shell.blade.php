@@ -116,9 +116,23 @@
             animation: landverseFloat 3.2s ease-in-out infinite;
         }
 
-        /* ── Scroll-snap: one wheel tick = one full section ── */
-        html.prereg-snap { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
-        .prereg-section  { scroll-snap-align: start; scroll-snap-stop: always; min-height: 100vh; width: 100%; overflow: hidden; }
+        /* ── Full-screen sections ──
+           Each section fills the space between the sticky 4rem header and the bottom of the viewport,
+           and reserves 5.5rem at the bottom so the floating section nav never covers its content. */
+        html { scroll-padding-top: 4rem; }
+        .prereg-section  {
+            box-sizing: border-box;
+            min-height: calc(100vh - 4rem);
+            min-height: calc(100svh - 4rem);
+            padding-bottom: 5.5rem;
+            width: 100%;
+            overflow: hidden;
+        }
+        /* Scroll-snap (one wheel tick = one section) only where a section actually fits on screen */
+        @media (min-width: 1024px) and (min-height: 700px) {
+            html.prereg-snap { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+            html.prereg-snap .prereg-section { scroll-snap-align: start; scroll-snap-stop: always; }
+        }
     </style>
 </head>
 <body class="min-h-screen bg-[#EFF6FF] text-slate-800 antialiased"
@@ -156,22 +170,21 @@
             </a>
 
             <!-- Right Actions -->
-            <div class="flex items-center gap-2.5 sm:gap-3">
-                <a href="{{ route('portal.home') }}" class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border border-slate-200 bg-white text-slate-700 hover:text-blue-600 hover:border-blue-400 font-bold text-xs transition-colors">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <a href="{{ route('portal.home') }}" aria-label="Official Website" title="Official Website" class="inline-flex items-center gap-1.5 px-2.5 sm:px-4 py-2 rounded-full border border-slate-200 bg-white text-slate-700 hover:text-blue-600 hover:border-blue-400 font-bold text-xs transition-colors">
                     <i data-lucide="globe" class="w-3.5 h-3.5 text-blue-500"></i>
                     <span class="hidden sm:inline">Official Website</span>
-                    <span class="sm:hidden">Portal</span>
                 </a>
 
                 @auth
-                    <a href="{{ route('account.profile') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900 text-white font-bold text-xs hover:bg-blue-600 transition-colors shadow-sm">
+                    <a href="{{ route('account.profile') }}" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 max-w-[9rem] sm:max-w-none rounded-full bg-slate-900 text-white font-bold text-xs hover:bg-blue-600 transition-colors shadow-sm">
                         <i data-lucide="user" class="w-3.5 h-3.5 text-sky-400"></i>
-                        <span>{{ Auth::user()->username ?? 'Account' }}</span>
+                        <span class="truncate">{{ Auth::user()->username ?? 'Account' }}</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full bg-[#10243E] hover:bg-blue-600 text-white font-bold text-xs transition-colors shadow-sm">
+                    <a href="{{ route('login') }}" aria-label="Login" title="Login" class="inline-flex items-center gap-2 px-2.5 sm:px-5 py-2 rounded-full bg-[#10243E] hover:bg-blue-600 text-white font-bold text-xs transition-colors shadow-sm">
                         <i data-lucide="log-in" class="w-3.5 h-3.5 text-sky-400"></i>
-                        <span>Login</span>
+                        <span class="hidden sm:inline">Login</span>
                     </a>
                 @endauth
             </div>
@@ -317,14 +330,20 @@
                     // Activate CSS scroll-snap
                     document.documentElement.classList.add('prereg-snap');
 
-                    // One wheel tick = advance one full-screen section
+                    // One wheel tick = advance one full-screen section (same breakpoint as the CSS snap)
+                    const snapQuery = window.matchMedia('(min-width: 1024px) and (min-height: 700px)');
+                    const headerH = 64;
                     let wheelLock = false;
                     window.addEventListener('wheel', (e) => {
-                        if (this.openRegModal || this.openGuildModal || Math.abs(e.deltaY) < 12) return;
+                        if (!snapQuery.matches || this.openRegModal || this.openGuildModal || Math.abs(e.deltaY) < 12) return;
                         const sectionEls = sections.map(id => document.getElementById(id)).filter(Boolean);
                         if (!sectionEls.length) return;
                         const currentIdx = sectionEls.findIndex(el => el.id === this.activeSection);
                         const idx = currentIdx >= 0 ? currentIdx : 0;
+                        // A section taller than the screen scrolls normally until its edge is reached
+                        const rect = sectionEls[idx].getBoundingClientRect();
+                        if (e.deltaY > 0 && rect.bottom > window.innerHeight + 2) return;
+                        if (e.deltaY < 0 && rect.top < headerH - 2) return;
                         const nextIdx = e.deltaY > 0 ? Math.min(sectionEls.length - 1, idx + 1) : Math.max(0, idx - 1);
                         if (nextIdx !== idx) {
                             e.preventDefault();

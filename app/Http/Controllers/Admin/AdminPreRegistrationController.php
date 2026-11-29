@@ -305,20 +305,12 @@ class AdminPreRegistrationController extends Controller
         if ($request->has('field_config')) {
             $data['field_config'] = $request->input('field_config');
         }
-        if ($request->has('section_images')) {
-            $incomingImages = $request->input('section_images', []);
-            $sections = $campaign->section_config ?? PreRegistrationCampaign::defaultSectionConfig();
-            foreach ($sections as &$sec) {
-                $k = $sec['key'] ?? '';
-                if ($k && isset($incomingImages[$k])) {
-                    $sec['image_url'] = trim((string) ($incomingImages[$k]['image_url'] ?? '')) ?: null;
-                    if (array_key_exists('char_url', $incomingImages[$k])) {
-                        $sec['char_url'] = trim((string) ($incomingImages[$k]['char_url'] ?? '')) ?: null;
-                    }
-                }
-            }
-            unset($sec);
-            $data['section_config'] = $sections;
+        // Disabled URL inputs (while an upload or reset is pending) are not submitted, so check all three keys.
+        $hasSectionImages = $request->has('section_images')
+            || $request->has('section_images_reset')
+            || $request->hasFile('section_image_files');
+        if ($hasSectionImages) {
+            $this->validateSectionImages($request);
         }
         if ($request->has('referral_reward_type')) {
             $data['referral_reward_config'] = [
@@ -337,9 +329,67 @@ class AdminPreRegistrationController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
+        // Store uploads only after every check has passed, so a rejected save leaves no orphaned files.
+        if ($hasSectionImages) {
+            $data['section_config'] = $this->mergeSectionImages($request, $campaign);
+        }
+
         $campaign->update($data);
 
         return back()->with('success', "Campaign '{$campaign->name}' updated.");
+    }
+
+    private function validateSectionImages(Request $request): void
+    {
+        $rules = [];
+        $names = [];
+        foreach (PreRegistrationCampaign::sectionImageSlots() as $slot) {
+            $s = $slot['section'];
+            $f = $slot['field'];
+            $rules["section_images.{$s}.{$f}"] = [
+                'nullable', 'string', 'max:2048',
+                function (string $attribute, mixed $value, \Closure $fail) {
+                    $value = trim((string) $value);
+                    if ($value !== '' && !str_starts_with($value, '/') && !preg_match('#^https?://#i', $value)) {
+                        $fail('Image URLs must start with http://, https:// or /.');
+                    }
+                },
+            ];
+            $rules["section_image_files.{$s}.{$f}"] = 'nullable|image|mimes:jpg,jpeg,png,webp,gif|max:5120';
+            $names["section_images.{$s}.{$f}"] = $slot['label'] . ' URL';
+            $names["section_image_files.{$s}.{$f}"] = $slot['label'] . ' image';
+        }
+
+        $request->validate($rules, [], $names);
+    }
+
+    /**
+     * Apply the "Section Images" inputs to section_config. Per slot: reset clears it (theme fallback is used),
+     * an uploaded file wins over a typed URL, otherwise the typed URL is kept (empty = cleared).
+     */
+    private function mergeSectionImages(Request $request, PreRegistrationCampaign $campaign): array
+    {
+        $sections = $campaign->section_config ?? PreRegistrationCampaign::defaultSectionConfig();
+
+        foreach (PreRegistrationCampaign::sectionImageSlots() as $slot) {
+            $s = $slot['section'];
+            $f = $slot['field'];
+            $idx = collect($sections)->search(fn ($sec) => ($sec['key'] ?? null) === $s);
+            if ($idx === false) {
+                continue;
+            }
+
+            if ($request->boolean("section_images_reset.{$s}.{$f}")) {
+                $sections[$idx][$f] = null;
+            } elseif ($request->hasFile("section_image_files.{$s}.{$f}")) {
+                $path = $request->file("section_image_files.{$s}.{$f}")->store('pre-registration/sections', 'public');
+                $sections[$idx][$f] = Storage::url($path);
+            } elseif ($request->has("section_images.{$s}.{$f}")) {
+                $sections[$idx][$f] = trim((string) $request->input("section_images.{$s}.{$f}")) ?: null;
+            }
+        }
+
+        return $sections;
     }
 
     public function duplicateCampaign(PreRegistrationCampaign $campaign)
