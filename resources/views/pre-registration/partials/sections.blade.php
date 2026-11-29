@@ -85,9 +85,9 @@
                             <i data-lucide="shield" class="w-5 h-5 text-amber-400"></i>
                             <h3 class="text-xl sm:text-2xl font-bold font-cinzel text-amber-200">Guild Rankings</h3>
                         </div>
-                        <div class="flex items-center gap-2 text-xs">
-                            <input type="text" x-model="guildSearch" placeholder="Search Guild / Leader..." class="px-3.5 py-1.5 rounded-lg bg-[#040914] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none">
-                            <select x-model="guildFilter" class="px-3 py-1.5 rounded-lg bg-[#040914] border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none">
+                        <div class="flex items-center gap-2 text-xs w-full sm:w-auto">
+                            <input type="text" x-model="guildSearch" placeholder="Search Guild / Leader..." aria-label="Search guilds" class="flex-1 min-w-0 sm:flex-none sm:w-48 px-3.5 py-1.5 rounded-lg bg-[#040914] border border-slate-700 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none">
+                            <select x-model="guildFilter" aria-label="Filter guilds" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#040914] border border-slate-700 text-xs text-white focus:border-amber-400 focus:outline-none">
                                 <option value="all">All Guilds</option>
                                 <option value="open">Open</option>
                                 <option value="closed">Closed</option>
@@ -108,18 +108,18 @@
                                             : 'bg-[#0B152A] border border-white/10 text-slate-300'));
                             @endphp
                             <div x-show="(guildSearch === '' || '{{ strtolower($g->name . ' ' . $g->leader_name) }}'.includes(guildSearch.toLowerCase())) && (guildFilter === 'all' || guildFilter === '{{ $g->recruitment_status }}')"
-                                 class="prereg-subpanel !py-3 !px-4 flex items-center justify-between gap-3 text-xs hover:border-amber-400/50 transition-all hover:bg-[#08152B]/90">
-                                <div class="flex items-center gap-3.5 min-w-0">
+                                 class="prereg-subpanel !py-3 !px-3 sm:!px-4 flex items-center justify-between gap-2 sm:gap-3 text-xs hover:border-amber-400/50 transition-all hover:bg-[#08152B]/90">
+                                <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
                                     <span class="w-8 h-8 rounded-lg font-mono font-black flex items-center justify-center shrink-0 {{ $rankBadge }}">{{ $gIdx + 1 }}</span>
                                     @if($g->emblem_url)
-                                        <img src="{{ $g->emblem_url }}" alt="" class="w-8 h-8 rounded-md object-cover shrink-0 border border-white/10">
+                                        <img src="{{ $g->emblem_url }}" alt="" class="hidden sm:block w-8 h-8 rounded-md object-cover shrink-0 border border-white/10">
                                     @endif
                                     <div class="min-w-0">
                                         <strong class="block truncate text-white font-cinzel text-sm">{{ $g->name }}</strong>
-                                        <span class="text-[11px] text-slate-400">Leader: <span class="text-amber-200/90 font-medium">{{ $g->leader_name }}</span></span>
+                                        <span class="block truncate text-[11px] text-slate-400"><span class="hidden sm:inline">Leader: </span><span class="text-amber-200/90 font-medium">{{ $g->leader_name }}</span></span>
                                     </div>
                                 </div>
-                                <div class="flex items-center gap-3 shrink-0 font-mono">
+                                <div class="flex items-center gap-2 sm:gap-3 shrink-0 font-mono">
                                     <span class="text-slate-300 font-semibold">{{ $g->approved_memberships_count }}/{{ $g->expected_members }}</span>
                                     @if($myRegistration && !$myMembership && !$isFull)
                                         <form method="POST" action="{{ route('pre-register.guild.join', $g) }}">@csrf<button type="submit" class="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-sans font-bold text-[11px] transition-colors shadow">Join</button></form>

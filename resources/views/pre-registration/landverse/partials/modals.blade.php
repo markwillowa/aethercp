@@ -3,11 +3,12 @@
 @endphp
 
 <!-- Individual Pre-Registration Modal (Landverse Light Multi-Step Clean Style) -->
-<div x-show="openRegModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md" @keydown.escape.window="openRegModal = false">
-    <div class="w-full max-w-2xl rounded-3xl bg-white border border-sky-100 text-slate-800 shadow-[0_25px_60px_rgba(15,35,75,0.18)] overflow-hidden flex flex-col md:flex-row" @click.away="openRegModal = false">
+<div x-show="openRegModal" x-cloak x-transition.opacity.duration.200ms role="dialog" aria-modal="true" aria-label="Pre-registration" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-md" @keydown.escape.window="openRegModal = false">
+    <div x-show="openRegModal" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-6 sm:translate-y-2 sm:scale-[0.98]" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+         class="w-full max-w-2xl max-h-[92dvh] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white border border-sky-100 text-slate-800 shadow-[0_25px_60px_rgba(15,35,75,0.18)] flex flex-col md:flex-row" @click.outside="openRegModal = false">
         
         <!-- Left Column: Step Guide & Visuals (Landverse Style) -->
-        <div class="w-full md:w-5/12 bg-gradient-to-b from-[#F0F7FF] via-[#E8F2FC] to-[#DDEBFA] p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-sky-100">
+        <div class="hidden md:flex w-full md:w-5/12 bg-gradient-to-b from-[#F0F7FF] via-[#E8F2FC] to-[#DDEBFA] p-6 sm:p-8 flex-col justify-between border-b md:border-b-0 md:border-r border-sky-100">
             <div class="space-y-6">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md">
@@ -66,7 +67,7 @@
                         <h3 class="font-cinzel font-black text-lg text-slate-900">Join the Adventure</h3>
                         <p class="text-xs text-slate-500">Fast one-click pre-registration</p>
                     </div>
-                    <button type="button" @click="openRegModal = false" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer">
+                    <button type="button" @click="openRegModal = false" aria-label="Close" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer">
                         <i data-lucide="x" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -174,14 +175,15 @@
 
 <!-- Guild Master Registration Modal (Landverse Light Style) -->
 @if($campaign->guild_enabled)
-<div x-show="openGuildModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md" @keydown.escape.window="openGuildModal = false">
-    <div class="w-full max-w-2xl rounded-3xl bg-white border border-sky-100 text-slate-800 shadow-[0_25px_60px_rgba(15,35,75,0.18)] overflow-hidden max-h-[90vh] overflow-y-auto" @click.away="openGuildModal = false">
-        <div class="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+<div x-show="openGuildModal" x-cloak x-transition.opacity.duration.200ms role="dialog" aria-modal="true" aria-label="Register a guild" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60 backdrop-blur-md" @keydown.escape.window="openGuildModal = false">
+    <div x-show="openGuildModal" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-6 sm:translate-y-2 sm:scale-[0.98]" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+         class="w-full max-w-2xl rounded-t-3xl sm:rounded-3xl bg-white border border-sky-100 text-slate-800 shadow-[0_25px_60px_rgba(15,35,75,0.18)] overflow-hidden max-h-[92dvh] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto" @click.outside="openGuildModal = false">
+        <div class="sticky top-0 z-10 px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <i data-lucide="shield" class="w-5 h-5 text-amber-300"></i>
                 <h3 class="font-cinzel font-bold text-base uppercase tracking-wider">Become a Guild Master</h3>
             </div>
-            <button type="button" @click="openGuildModal = false" class="text-white/80 hover:text-white transition-colors cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <button type="button" @click="openGuildModal = false" aria-label="Close" class="text-white/80 hover:text-white transition-colors cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
         <form method="POST" action="{{ route('pre-register.guild.store', ['slug' => $campaign->slug]) }}" enctype="multipart/form-data" class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
             @csrf

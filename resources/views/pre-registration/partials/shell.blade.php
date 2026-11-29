@@ -37,7 +37,18 @@
         }
         .aether-reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
         .aether-reveal.is-visible { opacity: 1; transform: translateY(0); }
-        html.prereg-snap { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+        /* One wheel tick = one section, only where a full-screen section actually fits */
+        @media (min-width: 1024px) and (min-height: 700px) {
+            html.prereg-snap { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
+        }
+        /* Phones & tablets: leave room for the sticky Pre-Register bar */
+        @media (max-width: 1023.98px) {
+            body.has-prereg-bar { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+            .aether-reveal { opacity: 1; transform: none; }
+        }
         .prereg-section { scroll-snap-align: start; scroll-snap-stop: always; min-height: 100vh; width: 100%; }
 
         /* Robust Pre-Registration MMORPG Layout & Palette Helpers */
@@ -94,7 +105,7 @@
         }
     </style>
 </head>
-<body class="{{ $bodyClass ?? 'min-h-screen bg-[#070a13] text-slate-100 antialiased' }}"
+<body class="{{ $bodyClass ?? 'min-h-screen bg-[#070a13] text-slate-100 antialiased' }} {{ ($campaign->individual_enabled && $campaign->isAcceptingRegistrations()) ? 'has-prereg-bar' : '' }}"
       x-data="preregLanding({
           initialCount: {{ (int) $eligibleCount }},
           targetMs: {{ $campaign->launch_at ? $campaign->launch_at->timestamp * 1000 : (now()->addDays(14)->timestamp * 1000) }},
@@ -139,10 +150,28 @@
         <button type="button" @click="openRegModal = true"
                 title="Pre-Register Now"
                 aria-label="Pre-Register Now"
-                class="fixed bottom-6 right-6 z-40 prereg-circle-btn aether-shimmer-btn group bg-gradient-to-tr from-[#D97706] via-[#F59E0B] to-[#FDE047] text-[#3D1A00] font-cinzel font-black border-2 border-[#FEF9C3] shadow-[0_8px_30px_rgba(245,158,11,0.65),0_0_20px_rgba(245,158,11,0.4)] hover:scale-110 active:scale-95 transition-all duration-300 flex flex-col items-center justify-center p-1.5 cursor-pointer">
+                class="hidden lg:flex fixed bottom-6 right-6 z-40 prereg-circle-btn aether-shimmer-btn group bg-gradient-to-tr from-[#D97706] via-[#F59E0B] to-[#FDE047] text-[#3D1A00] font-cinzel font-black border-2 border-[#FEF9C3] shadow-[0_8px_30px_rgba(245,158,11,0.65),0_0_20px_rgba(245,158,11,0.4)] hover:scale-110 active:scale-95 transition-all duration-300 flex-col items-center justify-center p-1.5 cursor-pointer">
             <img src="{{ route('theme.asset', ['theme' => 'aether-chronicles', 'path' => 'images/angeling_transparent.png']) }}" alt="" class="w-7 h-7 sm:w-8 sm:h-8 object-contain aether-float -mt-0.5 drop-shadow">
             <span class="text-[9px] sm:text-[10px] leading-tight font-black uppercase tracking-wider text-center block drop-shadow-sm">Pre-Reg</span>
         </button>
+
+        <!-- Phones & tablets: sticky Pre-Register bar instead of the floating circle -->
+        <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#060D1A]/95 backdrop-blur-md border-t border-white/10 shadow-[0_-8px_24px_rgba(0,0,0,0.45)] pb-[env(safe-area-inset-bottom)]"
+             x-show="!openRegModal && !openGuildModal" x-transition.opacity>
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 h-[4.5rem] flex items-center gap-3">
+                <div class="min-w-0 flex-1 leading-tight">
+                    <span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Live
+                    </span>
+                    <span class="text-sm font-black text-white"><span x-text="formatNum(displayCount)">{{ number_format($eligibleCount) }}</span> <span class="font-semibold text-slate-400 text-xs">adventurers joined</span></span>
+                </div>
+                <button type="button" @click="openRegModal = true"
+                        class="aether-shimmer-btn shrink-0 inline-flex items-center gap-2 h-12 pl-2 pr-5 rounded-full bg-gradient-to-r from-[#FDE047] via-[#F59E0B] to-[#D97706] text-[#3D1A00] font-cinzel font-black text-xs uppercase tracking-wider border-2 border-[#FEF9C3] shadow-[0_6px_20px_rgba(245,158,11,0.5)] active:scale-95 transition-transform">
+                    <img src="{{ route('theme.asset', ['theme' => 'aether-chronicles', 'path' => 'images/angeling_transparent.png']) }}" alt="" class="w-8 h-8 object-contain">
+                    Pre-Register
+                </button>
+            </div>
+        </div>
     @endif
 
     @include('pre-registration.partials.interactive-modals')
@@ -160,6 +189,7 @@
                 eligibleCount: cfg.initialCount,
                 displayCount: 0,
                 activeSection: 'hero',
+                mobileNav: false,
                 days: '00', hours: '00', mins: '00', secs: '00',
                 openRegModal: false,
                 openGuildModal: false,
@@ -209,15 +239,20 @@
                     }, { rootMargin: '-35% 0px -50% 0px' });
                     sections.forEach(id => { const el = document.getElementById(id); if (el) spy.observe(el); });
 
-                    // Smooth 1-wheel-tick per full-screen section
+                    // One wheel tick = one full-screen section (same breakpoint as the CSS snap)
                     document.documentElement.classList.add('prereg-snap');
+                    const snapQuery = window.matchMedia('(min-width: 1024px) and (min-height: 700px)');
                     let wheelLock = false;
                     window.addEventListener('wheel', (e) => {
-                        if (this.openRegModal || this.openGuildModal || Math.abs(e.deltaY) < 12) return;
+                        if (!snapQuery.matches || this.openRegModal || this.openGuildModal || Math.abs(e.deltaY) < 12) return;
                         const sectionEls = sections.map(id => document.getElementById(id)).filter(Boolean);
                         if (!sectionEls.length) return;
                         const currentIdx = sectionEls.findIndex(el => el.id === this.activeSection);
                         const idx = currentIdx >= 0 ? currentIdx : 0;
+                        // A section taller than the screen scrolls normally until its edge is reached
+                        const rect = sectionEls[idx].getBoundingClientRect();
+                        if (e.deltaY > 0 && rect.bottom > window.innerHeight + 2) return;
+                        if (e.deltaY < 0 && rect.top < -2) return;
                         const nextIdx = e.deltaY > 0 ? Math.min(sectionEls.length - 1, idx + 1) : Math.max(0, idx - 1);
                         if (nextIdx !== idx) {
                             e.preventDefault();
