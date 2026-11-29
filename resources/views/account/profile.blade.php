@@ -4,21 +4,21 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
     <!-- Header / Overview Card -->
     <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 sm:p-8 backdrop-blur-md shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div class="flex items-center gap-4">
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-2xl font-black text-slate-950 shadow-lg shadow-cyan-500/20">
+        <div class="flex items-center gap-4 min-w-0 w-full md:w-auto">
+            <div class="shrink-0 w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-2xl font-black text-slate-950 shadow-lg shadow-cyan-500/20">
                 {{ strtoupper(substr($user->username, 0, 1)) }}
             </div>
-            <div>
-                <div class="flex items-center gap-2.5">
-                    <h1 class="text-2xl font-bold text-white">{{ $user->username }}</h1>
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                    <h1 class="text-2xl font-bold text-white break-all">{{ $user->username }}</h1>
                     <span class="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
                         {{ $user->role }}
                     </span>
                     <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-950 text-emerald-400 border border-emerald-500/30">
-                        Account ID: {{ $user->account_id }}
+                        Account ID: {{ $user->account_id ?? 'Not linked' }}
                     </span>
                 </div>
-                <p class="text-xs text-slate-400 mt-1 flex items-center gap-2">
+                <p class="text-xs text-slate-400 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span>Registered: {{ $user->created_at->format('M d, Y') }}</span>
                     <span>•</span>
                     <span>Last Login: {{ $user->last_login_at?->diffForHumans() ?? 'Just now' }}</span>

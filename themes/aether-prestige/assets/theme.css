@@ -1386,3 +1386,8 @@ body {
     border: 1px solid rgba(245, 222, 179, 0.5) !important;
     font-weight: 700 !important;
 }
+
+/* Phones: keep the server name inside the header (it truncates if it still doesn't fit) */
+@media (max-width: 639.98px) {
+    .prestige-nav-brand { font-size: 1rem; letter-spacing: 0.14em; }
+}

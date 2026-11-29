@@ -19,7 +19,7 @@
             <p class="text-xs text-slate-400 mt-0.5">Manage published products, promotional pricing, categories, and review purchase logs.</p>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center gap-2.5">
             <a href="{{ route('admin.cash-shop.categories') }}" class="h-10 px-4 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700/60 transition-colors inline-flex items-center gap-1.5">
                 <i data-lucide="folder-kanban" class="w-4 h-4 text-cyan-400"></i>
                 <span>Categories ({{ $stats['total_categories'] }})</span>

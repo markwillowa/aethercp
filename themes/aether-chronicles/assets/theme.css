@@ -1051,3 +1051,30 @@ body.chronicles-theme main .text-slate-300,
 body.chronicles-theme main .text-slate-200 {
     color: #EDE4D2 !important;
 }
+
+
+/* ── Responsive navigation (phones & tablets) ──
+   The full link row needs ~1140px, so below 1200px it collapses behind a MENU button
+   and opens as a vertical list with dropdowns expanding inline. */
+.chronicles-nav-toggle { display: none; }
+@media (max-width: 1199.98px) {
+    .chronicles-nav { flex-wrap: wrap; }
+    .chronicles-nav-toggle {
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        padding: 0.65rem 0.85rem; font-family: 'Cinzel', serif; font-size: 0.78rem; font-weight: 700;
+        letter-spacing: 0.08em; color: #F3E5AB; background: transparent; border: 0; cursor: pointer;
+    }
+    .chronicles-nav-toggle:hover { color: #FFD700; }
+    .chronicles-nav-links {
+        display: none; width: 100%; flex-direction: column; align-items: stretch;
+        white-space: normal; gap: 2px; padding: 0.25rem 0.25rem 0.5rem;
+        border-top: 1px solid rgba(212, 175, 55, 0.25);
+    }
+    .chronicles-nav.is-open .chronicles-nav-links { display: flex; }
+    .chronicles-nav-links > * { width: 100%; }
+    .chronicles-nav-links .chronicles-nav-item { width: 100%; justify-content: flex-start; }
+    .chronicles-nav-links .relative > div[x-show] {
+        position: static !important; width: auto !important; margin: 0.15rem 0 0.4rem 1rem;
+        box-shadow: none !important;
+    }
+}

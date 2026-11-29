@@ -106,6 +106,7 @@
         <div class="px-5 py-3.5 border-b border-slate-800 bg-slate-950/60">
             <h3 class="text-xs font-bold uppercase tracking-wider text-white">Configured Milestone Rewards</h3>
         </div>
+        <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
                 <tr>
@@ -152,6 +153,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     <!-- Delivery History & Failure Recovery -->

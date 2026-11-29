@@ -6,24 +6,24 @@
 @endphp
 <nav x-data="{ mobileOpen: false, userDropdown: false }" class="relative z-40 border-b border-amber-500/20 bg-[#080d1a]/95 backdrop-blur-md sticky top-0 shadow-lg shadow-black/40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
+        <div class="flex items-center justify-between gap-3 h-16">
             <!-- Brand Logo with Elysian Gold Emblem -->
-            <div class="flex items-center gap-3 shrink-0">
-                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-sky-500 p-0.5 shadow-lg shadow-amber-500/20 group-hover:shadow-amber-500/40 transition-all">
+            <div class="flex items-center gap-3 min-w-0">
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group min-w-0">
+                    <div class="shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-sky-500 p-0.5 shadow-lg shadow-amber-500/20 group-hover:shadow-amber-500/40 transition-all">
                         <div class="w-full h-full bg-[#070b16] rounded-[10px] flex items-center justify-center">
                             <i data-lucide="crown" class="w-5 h-5 text-amber-400 group-hover:scale-110 transition-transform"></i>
                         </div>
                     </div>
-                    <div>
-                        <span class="text-lg font-bold tracking-tight elysian-gold-text whitespace-nowrap">{{ config('aether.name', 'AetherCP') }}</span>
-                        <span class="block text-[10px] text-amber-400/80 font-medium tracking-widest uppercase whitespace-nowrap">Elysian Realm &bull; {{ config('aether.server_name', 'Ragnarok') }}</span>
+                    <div class="min-w-0">
+                        <span class="block truncate text-lg font-bold tracking-tight elysian-gold-text whitespace-nowrap">{{ config('aether.name', 'AetherCP') }}</span>
+                        <span class="block truncate text-[10px] text-amber-400/80 font-medium tracking-wider sm:tracking-widest uppercase whitespace-nowrap">Elysian Realm &bull; {{ config('aether.server_name', 'Ragnarok') }}</span>
                     </div>
                 </a>
             </div>
 
             <!-- Desktop Menu Links (Grouped Dropdowns) -->
-            <div class="hidden md:flex items-center space-x-1">
+            <div class="hidden lg:flex items-center space-x-1">
                 <a href="{{ route('home') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap {{ request()->routeIs('home') ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30 shadow-sm' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                     Home
                 </a>
@@ -103,7 +103,7 @@
             </div>
 
             <!-- Right Side Auth / User Controls -->
-            <div class="hidden md:flex items-center space-x-3 shrink-0">
+            <div class="hidden lg:flex items-center space-x-3 shrink-0">
                 @auth
                     <div class="relative" @click.away="userDropdown = false">
                         <button @click="userDropdown = !userDropdown" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/30 hover:border-amber-400 transition-colors shadow-sm cursor-pointer">
@@ -189,7 +189,7 @@
             </div>
 
             <!-- Mobile Menu Toggle -->
-            <div class="flex md:hidden items-center">
+            <div class="flex lg:hidden items-center shrink-0">
                 <button @click="mobileOpen = !mobileOpen" class="p-2 rounded-xl bg-slate-900 border border-amber-500/30 text-amber-400 cursor-pointer">
                     <i data-lucide="menu" class="w-5 h-5" x-show="!mobileOpen"></i>
                     <i data-lucide="x" class="w-5 h-5" x-show="mobileOpen" style="display: none;"></i>
@@ -199,7 +199,7 @@
     </div>
 
     <!-- Mobile Drawer -->
-    <div x-show="mobileOpen" style="display: none;" class="md:hidden border-t border-amber-500/20 bg-[#080d1a] px-4 pt-3 pb-6 space-y-1.5">
+    <div x-show="mobileOpen" style="display: none;" class="lg:hidden border-t border-amber-500/20 bg-[#080d1a] px-4 pt-3 pb-6 space-y-1.5">
         <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-amber-300 bg-amber-500/10">Home</a>
         @if($modMgr->isEnabled('news'))
             <a href="{{ route('news.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800">News</a>

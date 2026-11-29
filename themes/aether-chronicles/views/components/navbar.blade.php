@@ -1,8 +1,15 @@
 @php
     $cModMgr = app(\App\Services\Module\ModuleManager::class);
 @endphp
-<nav class="chronicles-nav" style="overflow: visible !important; z-index: 100;">
-    <div class="chronicles-nav-links" style="overflow: visible !important;">
+<nav class="chronicles-nav" style="overflow: visible !important; z-index: 100;"
+     x-data="{ navOpen: false }" :class="navOpen && 'is-open'" @keydown.escape.window="navOpen = false">
+    <!-- Phones & tablets: collapse the long link row behind a menu button -->
+    <button type="button" class="chronicles-nav-toggle" @click="navOpen = !navOpen" :aria-expanded="navOpen.toString()" aria-controls="chronicles-nav-links">
+        <i data-lucide="menu" class="w-4 h-4" x-show="!navOpen"></i>
+        <i data-lucide="x" class="w-4 h-4" x-show="navOpen" x-cloak></i>
+        <span>MENU</span>
+    </button>
+    <div id="chronicles-nav-links" class="chronicles-nav-links" style="overflow: visible !important;">
         <!-- HOME -->
         <a href="{{ route('home') }}" class="chronicles-nav-item {{ request()->routeIs('home') ? 'active' : '' }}">
             <i data-lucide="home" class="w-3.5 h-3.5"></i>

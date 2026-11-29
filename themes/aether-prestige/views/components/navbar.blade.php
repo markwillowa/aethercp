@@ -6,7 +6,7 @@
     <div class="prestige-container">
         <div class="prestige-nav-wrapper">
             <!-- Left: Brand Logo & Title -->
-            <a href="{{ route('home') }}" class="prestige-nav-brand whitespace-nowrap shrink-0">
+            <a href="{{ route('home') }}" class="prestige-nav-brand whitespace-nowrap min-w-0 truncate" title="{{ config('aether.server_name', 'MYTHERA') }}">
                 {{ config('aether.server_name', 'MYTHERA') }}
             </a>
 

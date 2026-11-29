@@ -20,11 +20,23 @@ class AccountController extends Controller
         protected PasswordHasherInterface $hasher
     ) {}
 
+    /**
+     * Web users can exist without a linked game account (e.g. game sync failed, or the user was created on the web side only).
+     */
+    protected function requireGameAccount(): ?\Illuminate\Http\RedirectResponse
+    {
+        if (!Auth::user()?->account_id) {
+            return back()->with('error', 'Your web account is not linked to a game account yet. Please contact support.');
+        }
+
+        return null;
+    }
+
     public function profile()
     {
         $user = Auth::user();
-        $gameAccount = $this->accounts->findById($user->account_id);
-        $charCount = $this->accounts->getCharacterCount($user->account_id);
+        $gameAccount = $user->account_id ? $this->accounts->findById((int) $user->account_id) : null;
+        $charCount = $user->account_id ? $this->accounts->getCharacterCount((int) $user->account_id) : 0;
 
         return view('account.profile', compact('user', 'gameAccount', 'charCount'));
     }
@@ -35,6 +47,10 @@ class AccountController extends Controller
             'current_password' => 'required|string',
             'password' => 'required|string|min:6|max:32|confirmed',
         ]);
+
+        if ($redirect = $this->requireGameAccount()) {
+            return $redirect;
+        }
 
         $user = Auth::user();
         $gameAccount = $this->accounts->findById($user->account_id);
@@ -63,6 +79,10 @@ class AccountController extends Controller
             'email' => 'required|email|max:100',
         ]);
 
+        if ($redirect = $this->requireGameAccount()) {
+            return $redirect;
+        }
+
         $user = Auth::user();
         $newEmail = trim($request->input('email'));
 
@@ -88,6 +108,10 @@ class AccountController extends Controller
             'pincode' => 'required|digits:4',
         ]);
 
+        if ($redirect = $this->requireGameAccount()) {
+            return $redirect;
+        }
+
         $user = Auth::user();
         $pincode = $request->input('pincode');
 
@@ -101,7 +125,7 @@ class AccountController extends Controller
     public function characters()
     {
         $user = Auth::user();
-        $characters = $this->characters->getCharactersByAccount($user->account_id);
+        $characters = $user->account_id ? $this->characters->getCharactersByAccount((int) $user->account_id) : [];
 
         return view('account.characters', compact('user', 'characters'));
     }

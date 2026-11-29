@@ -33,10 +33,10 @@
                 </div>
                 <p class="text-xs text-[#788394] flex items-center gap-3 flex-wrap">
                     <span>Base Level: <strong class="text-[#C6A76A] font-mono">{{ $char->base_level }}</strong></span>
-                    <span>â€¢</span>
+                    <span>•</span>
                     <span>Job Level: <strong class="text-[#D8BE8A] font-mono">{{ $char->job_level }}</strong></span>
                     @if($guild)
-                        <span>â€¢</span>
+                        <span>•</span>
                         <span>Guild: <a href="{{ route('guilds.show', $guild->guild_id) }}" class="text-[#2DD4BF] font-semibold hover:underline font-cinzel">{{ $guild->name }}</a></span>
                     @endif
                 </p>

@@ -223,7 +223,7 @@
                     </div>
 
                     <div x-show="selectedItem" class="p-2 bg-emerald-950/40 border border-emerald-500/30 rounded-xl text-emerald-300 text-[11px] flex items-center justify-between mt-1">
-                        <span>Selected: <strong x-text="selectedItem.name"></strong> (ID: #<span x-text="selectedItem.id"></span>)</span>
+                        <span>Selected: <strong x-text="selectedItem?.name"></strong> (ID: #<span x-text="selectedItem?.id"></span>)</span>
                         <span class="text-[10px] uppercase font-bold text-emerald-400">Validated</span>
                     </div>
                 </div>

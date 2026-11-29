@@ -28,6 +28,7 @@
     </form>
 
     <div class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
                 <tr>
@@ -75,6 +76,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
     <div>{{ $redemptions->links() }}</div>
 </div>

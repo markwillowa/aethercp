@@ -20,7 +20,7 @@
         </div>
 
         <!-- Database Switcher Tabs -->
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('database.items') }}" class="px-4 py-2 rounded-xl text-xs font-semibold uppercase tracking-wider bg-slate-950 border border-slate-800 text-slate-300 hover:text-cyan-400 hover:border-slate-700 transition-all flex items-center gap-1.5">
                 <i data-lucide="package" class="w-3.5 h-3.5"></i>
                 <span>Items</span>

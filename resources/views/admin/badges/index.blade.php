@@ -122,6 +122,7 @@
 
         <!-- Existing Badges Table -->
         <div class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
                     <tr>
@@ -187,6 +188,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 
@@ -198,6 +200,7 @@
                 <h2 class="text-sm font-bold uppercase tracking-wider text-cyan-400">Configurable PvP Tiers (Bronze ★ to Diamond ★★★★★)</h2>
                 <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold">Save PvP Thresholds</button>
             </div>
+            <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
                     <tr>
@@ -224,6 +227,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </form>
     </div>
 
@@ -235,6 +239,7 @@
                 <h2 class="text-sm font-bold uppercase tracking-wider text-purple-400">Configurable MVP Tiers (Bronze ★ to Diamond ★★★★★)</h2>
                 <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold">Save MVP Thresholds</button>
             </div>
+            <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
                     <tr>
@@ -261,6 +266,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
         </form>
     </div>
 
@@ -296,6 +302,7 @@
         </form>
 
         <div class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden">
+            <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
                     <tr>
@@ -335,6 +342,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 

@@ -519,16 +519,16 @@
                 </a>
             </div>
 
-            <div class="flex items-center space-x-3">
-                <a href="{{ route('home') }}" target="_blank" class="px-3 py-1.5 rounded-lg text-xs font-semibold {{ $isChronicles ? 'bg-[#281D35] border border-[#5A456C] text-[#EDE4D2] hover:border-[#D4AF37] hover:text-[#FFD700]' : ($isPrestige ? 'bg-[#151B26] border border-[#C6A76A]/35 text-[#D9DEE7] hover:border-[#C6A76A] hover:text-white' : (!empty($currentTheme['is_light']) ? 'bg-[#315B88] border border-[#6392C2] text-[#F8EBD2] hover:bg-[#3d6e9f]' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800')) }} flex items-center gap-1.5 transition-colors">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <a href="{{ route('home') }}" target="_blank" title="View Public Site" aria-label="View Public Site" class="px-2 sm:px-3 py-1.5 rounded-lg text-xs font-semibold {{ $isChronicles ? 'bg-[#281D35] border border-[#5A456C] text-[#EDE4D2] hover:border-[#D4AF37] hover:text-[#FFD700]' : ($isPrestige ? 'bg-[#151B26] border border-[#C6A76A]/35 text-[#D9DEE7] hover:border-[#C6A76A] hover:text-white' : (!empty($currentTheme['is_light']) ? 'bg-[#315B88] border border-[#6392C2] text-[#F8EBD2] hover:bg-[#3d6e9f]' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800')) }} flex items-center gap-1.5 transition-colors">
                     <i data-lucide="globe" class="w-3.5 h-3.5 {{ $isChronicles ? 'text-[#D4AF37]' : ($isPrestige ? 'text-[#C6A76A]' : 'text-cyan-400') }}"></i>
-                    <span>View Public Site</span>
+                    <span class="hidden sm:inline">View Public Site</span>
                 </a>
-                <span class="text-xs text-slate-400">|</span>
-                <span class="text-xs font-semibold {{ $isChronicles ? 'text-[#FCE69B] font-cinzel' : ($isPrestige ? 'text-[#D8BE8A] font-cinzel' : (!empty($currentTheme['is_light']) ? 'text-[#FFDA89]' : 'text-cyan-400')) }}">{{ auth()->user()?->username ?? 'Administrator' }}</span>
+                <span class="hidden sm:inline text-xs text-slate-400">|</span>
+                <span class="hidden sm:inline max-w-[10rem] truncate text-xs font-semibold {{ $isChronicles ? 'text-[#FCE69B] font-cinzel' : ($isPrestige ? 'text-[#D8BE8A] font-cinzel' : (!empty($currentTheme['is_light']) ? 'text-[#FFDA89]' : 'text-cyan-400')) }}">{{ auth()->user()?->username ?? 'Administrator' }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="p-1.5 text-slate-400 hover:text-red-400 rounded-lg hover:bg-slate-900 transition-colors" title="Log Out">
+                    <button type="submit" class="p-1.5 text-slate-400 hover:text-red-400 rounded-lg hover:bg-slate-900 transition-colors" title="Log Out" aria-label="Log Out">
                         <i data-lucide="log-out" class="w-4 h-4"></i>
                     </button>
                 </form>
@@ -765,7 +765,7 @@
         </aside>
 
         <!-- Main Workspace -->
-        <main class="flex-grow p-6 lg:p-8 space-y-6 max-w-7xl">
+        <main class="flex-grow min-w-0 p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl">
             @if(session('success'))
                 <div class="bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 px-4 py-3 rounded-xl flex items-center gap-3 text-xs">
                     <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>

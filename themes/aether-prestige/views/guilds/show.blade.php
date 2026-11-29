@@ -17,9 +17,9 @@
                 <h1 class="font-cinzel text-3xl font-extrabold text-white tracking-wider uppercase">{{ $guild->name }}</h1>
                 <p class="text-xs text-[#788394] flex items-center gap-3 flex-wrap">
                     <span>Guild Master: <a href="{{ route('characters.show', $guild->master) }}" class="text-[#C6A76A] font-bold hover:underline font-cinzel">{{ $guild->master }}</a></span>
-                    <span>â€¢</span>
+                    <span>•</span>
                     <span>Level <strong class="text-white font-mono">{{ $guild->guild_lv }}</strong></span>
-                    <span>â€¢</span>
+                    <span>•</span>
                     <span>Average Level <strong class="text-[#D8BE8A] font-mono">{{ $guild->average_lv }}</strong></span>
                 </p>
             </div>
@@ -49,7 +49,7 @@
                     <div class="bg-[#101725] border border-white/[0.08] p-4 rounded-xl flex items-center justify-between">
                         <div>
                             <span class="font-cinzel text-xs font-bold text-white block">Castle #{{ $c->castle_id }}</span>
-                            <span class="text-[10px] text-[#AAB3C1]">Defense: {{ $c->defense ?? 0 }} â€¢ Economy: {{ $c->economy ?? 0 }}</span>
+                            <span class="text-[10px] text-[#AAB3C1]">Defense: {{ $c->defense ?? 0 }} • Economy: {{ $c->economy ?? 0 }}</span>
                         </div>
                         <i data-lucide="shield" class="w-5 h-5 text-[#C6A76A]"></i>
                     </div>

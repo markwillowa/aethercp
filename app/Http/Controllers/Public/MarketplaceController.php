@@ -27,7 +27,7 @@ class MarketplaceController extends Controller
         $this->escrowService->expireOutdatedListings();
 
         // 1. Fetch user's characters
-        $characters = $this->characterRepo->getCharactersByAccount($user->account_id);
+        $characters = $user->account_id ? $this->characterRepo->getCharactersByAccount((int) $user->account_id) : [];
 
         if (empty($characters)) {
             return view('marketplace.no_character', compact('settings'));

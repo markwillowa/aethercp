@@ -58,19 +58,19 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-xs text-[#AAB3C1]">
             <div class="space-y-2 bg-[#101725] p-4 rounded-xl border border-white/[0.06]">
                 <strong class="font-cinzel text-[#C6A76A] block text-sm">Minimum Requirements</strong>
-                <p>â€¢ OS: Windows 7 / 8 / 10 / 11</p>
-                <p>â€¢ CPU: Intel Pentium 4 or AMD Athlon 64</p>
-                <p>â€¢ Memory: 2 GB RAM</p>
-                <p>â€¢ Storage: 5 GB available hard drive space</p>
-                <p>â€¢ DirectX: Version 9.0c compatible</p>
+                <p>• OS: Windows 7 / 8 / 10 / 11</p>
+                <p>• CPU: Intel Pentium 4 or AMD Athlon 64</p>
+                <p>• Memory: 2 GB RAM</p>
+                <p>• Storage: 5 GB available hard drive space</p>
+                <p>• DirectX: Version 9.0c compatible</p>
             </div>
             <div class="space-y-2 bg-[#101725] p-4 rounded-xl border border-white/[0.06]">
                 <strong class="font-cinzel text-[#2DD4BF] block text-sm">Recommended Specifications</strong>
-                <p>â€¢ OS: Windows 10 / 11 64-bit</p>
-                <p>â€¢ CPU: Intel Core i5 or AMD Ryzen 5</p>
-                <p>â€¢ Memory: 8 GB RAM</p>
-                <p>â€¢ Storage: High-speed SSD (10 GB available)</p>
-                <p>â€¢ Graphics: Dedicated NVIDIA GeForce or AMD Radeon GPU</p>
+                <p>• OS: Windows 10 / 11 64-bit</p>
+                <p>• CPU: Intel Core i5 or AMD Ryzen 5</p>
+                <p>• Memory: 8 GB RAM</p>
+                <p>• Storage: High-speed SSD (10 GB available)</p>
+                <p>• Graphics: Dedicated NVIDIA GeForce or AMD Radeon GPU</p>
             </div>
         </div>
     </div>

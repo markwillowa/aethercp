@@ -18,7 +18,7 @@
                         {{ $user->role }}
                     </span>
                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#2D5A1E] text-[#D8FFB8] border border-[#6BB336]">
-                        Account #{{ $user->account_id }}
+                        Account #{{ $user->account_id ?? 'Not linked' }}
                     </span>
                 </div>
                 <p class="text-xs text-[#EAD2B0] mt-1.5 flex items-center gap-3 flex-wrap">

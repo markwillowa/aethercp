@@ -8,8 +8,8 @@
     <div class="payon-container">
         <div class="flex items-center justify-between h-16 gap-4">
             <!-- Payon Kingdom Crest & Brand -->
-            <a href="{{ route('home') }}" class="flex items-center gap-3 shrink-0 group">
-                <div class="w-10 h-10 rounded-md bg-[#493322] border border-[#A88950] flex items-center justify-center shadow-inner">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 min-w-0 group">
+                <div class="shrink-0 w-10 h-10 rounded-md bg-[#493322] border border-[#A88950] flex items-center justify-center shadow-inner">
                     <svg class="w-6 h-6 text-[#FFF8E8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                         <path d="M3 9l9-5 9 5" stroke="#A88950" stroke-linecap="round" stroke-linejoin="round"/>
                         <path d="M5 9v10h14V9" stroke="#F2E8CF"/>
@@ -17,18 +17,18 @@
                         <path d="M12 4v2" stroke="#A88950"/>
                     </svg>
                 </div>
-                <div>
-                    <span class="font-cinzel text-base sm:text-lg font-extrabold tracking-wider text-[#FFF8E8] group-hover:text-[#E7D8B5] transition-colors block leading-tight">
+                <div class="min-w-0">
+                    <span class="font-cinzel text-base sm:text-lg font-extrabold tracking-wider text-[#FFF8E8] group-hover:text-[#E7D8B5] transition-colors block leading-tight truncate">
                         {{ config('aether.name', 'AetherCP') }}
                     </span>
-                    <span class="text-[10px] uppercase tracking-widest text-[#A8B08B] font-semibold block">
+                    <span class="text-[10px] uppercase tracking-wider sm:tracking-widest text-[#A8B08B] font-semibold block truncate">
                         {{ config('aether.server_name', 'Payon') }} &bull; Eastern Kingdom
                     </span>
                 </div>
             </a>
 
             <!-- Desktop Signboard Links -->
-            <div class="hidden md:flex items-center gap-1">
+            <div class="hidden lg:flex items-center gap-1">
                 <a href="{{ route('home') }}" class="payon-nav-link {{ request()->routeIs('home') ? 'active' : '' }}">
                     <i data-lucide="home" class="w-3.5 h-3.5 text-[#A88950]"></i>
                     <span>Sanctuary</span>
@@ -112,7 +112,7 @@
             </div>
 
             <!-- Right Auth / Account Controls -->
-            <div class="hidden md:flex items-center gap-2.5 shrink-0">
+            <div class="hidden lg:flex items-center gap-2.5 shrink-0">
                 @auth
                     <div class="relative" @click.away="userDropdown = false">
                         <button type="button" @click="userDropdown = !userDropdown" class="flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#493322] border border-[#A88950] text-[#FFF8E8] text-xs font-bold cursor-pointer hover:bg-[#5D422D] transition-colors">
@@ -164,7 +164,7 @@
             </div>
 
             <!-- Mobile Hamburger -->
-            <button type="button" @click="mobileOpen = !mobileOpen" class="md:hidden p-2 rounded bg-[#493322] border border-[#A88950] text-[#FFF8E8] cursor-pointer" aria-label="Toggle Menu">
+            <button type="button" @click="mobileOpen = !mobileOpen" class="lg:hidden shrink-0 p-2 rounded bg-[#493322] border border-[#A88950] text-[#FFF8E8] cursor-pointer" aria-label="Toggle Menu">
                 <i data-lucide="menu" class="w-5 h-5" x-show="!mobileOpen"></i>
                 <i data-lucide="x" class="w-5 h-5" x-show="mobileOpen" style="display: none;"></i>
             </button>
@@ -172,7 +172,7 @@
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <div x-show="mobileOpen" x-transition style="display: none;" class="md:hidden bg-[#1E3123] border-t border-[#493322] px-4 py-4 space-y-1.5 text-xs">
+    <div x-show="mobileOpen" x-transition style="display: none;" class="lg:hidden bg-[#1E3123] border-t border-[#493322] px-4 py-4 space-y-1.5 text-xs">
         <a href="{{ route('home') }}" class="block px-3 py-2 rounded font-bold text-[#FFF8E8] bg-[#493322]">Sanctuary (Home)</a>
         @if($modMgr->isEnabled('news'))<a href="{{ route('news.index') }}" class="block px-3 py-2 rounded text-[#F2E8CF] hover:bg-[#263D2C]">Kingdom Notices</a>@endif
         @if($modMgr->isEnabled('rankings'))<a href="{{ route('rankings.index') }}" class="block px-3 py-2 rounded text-[#F2E8CF] hover:bg-[#263D2C]">Ranking Hall</a>@endif

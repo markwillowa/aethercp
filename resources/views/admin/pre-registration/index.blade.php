@@ -317,6 +317,7 @@
                     <h3 class="font-bold text-white text-sm">Registered Guilds</h3>
                     <a href="{{ route('admin.pre-registration.campaigns.export', ['campaign' => $campaign->id, 'dataset' => 'guilds']) }}" class="px-3 py-1.5 rounded-lg bg-slate-800 text-white font-semibold">Export Guilds CSV</a>
                 </div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]"><th class="py-2 px-3">Guild</th><th class="py-2 px-3">Leader</th><th class="py-2 px-3">Members (Linked / Est)</th><th class="py-2 px-3">Status</th><th class="py-2 px-3 text-right">Actions</th></tr></thead>
                     <tbody class="divide-y divide-slate-800">
@@ -337,6 +338,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -374,6 +376,7 @@
     @elseif($tab === 'referrals' && $campaign)
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 text-xs">
             <h3 class="font-bold text-white text-sm">Referral Tracking</h3>
+            <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]"><th class="py-2 px-3">Referrer</th><th class="py-2 px-3">Referred</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Eligible</th><th class="py-2 px-3">Date</th></tr></thead>
                 <tbody class="divide-y divide-slate-800">
@@ -388,6 +391,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
             {{ $referrals->links() }}
         </div>
 
@@ -408,6 +412,7 @@
                     <a href="{{ route('admin.pre-registration.campaigns.export', ['campaign' => $campaign->id, 'dataset' => 'rewards']) }}" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white font-semibold">Export CSV</a>
                 </div>
             </div>
+            <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead><tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]"><th class="py-2 px-3">Source</th><th class="py-2 px-3">Account</th><th class="py-2 px-3">Reward</th><th class="py-2 px-3">Status</th><th class="py-2 px-3">Attempts</th><th class="py-2 px-3 text-right">Action</th></tr></thead>
                 <tbody class="divide-y divide-slate-800">
@@ -427,6 +432,7 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
             {{ $distributions->links() }}
         </div>
 

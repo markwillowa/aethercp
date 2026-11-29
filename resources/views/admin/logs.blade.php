@@ -14,6 +14,7 @@
     </div>
 
     <div class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px] font-semibold">
                 <tr>
@@ -40,6 +41,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     <div class="pt-2">

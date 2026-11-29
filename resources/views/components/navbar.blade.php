@@ -20,7 +20,7 @@
             </div>
 
             <!-- Desktop Menu Links -->
-            <div class="hidden md:flex items-center space-x-1">
+            <div class="hidden xl:flex items-center space-x-1">
                 <a href="{{ $modMgr->isEnabled('pre_registration') ? route('portal.home') : route('home') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('home', 'portal.home') ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                     Home
                 </a>
@@ -73,7 +73,7 @@
             </div>
 
             <!-- Right Side Auth / User Controls -->
-            <div class="hidden md:flex items-center space-x-3">
+            <div class="hidden xl:flex items-center space-x-3">
                 @auth
                     <div class="relative" @click.away="userDropdown = false">
                         <button @click="userDropdown = !userDropdown" class="flex items-center gap-2.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition-colors">
@@ -206,7 +206,7 @@
             </div>
 
             <!-- Mobile Hamburger Button -->
-            <div class="flex md:hidden">
+            <div class="flex xl:hidden">
                 <button @click="mobileOpen = !mobileOpen" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
                     <i data-lucide="menu" class="w-6 h-6" x-show="!mobileOpen"></i>
                     <i data-lucide="x" class="w-6 h-6" x-show="mobileOpen"></i>
@@ -216,7 +216,7 @@
     </div>
 
     <!-- Mobile Drawer -->
-    <div x-show="mobileOpen" x-transition class="md:hidden border-b border-slate-800 bg-slate-950/95 px-4 pt-2 pb-4 space-y-1">
+    <div x-show="mobileOpen" x-transition class="xl:hidden border-b border-slate-800 bg-slate-950/95 px-4 pt-2 pb-4 space-y-1">
         <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-800">Home</a>
         @if($modMgr->isEnabled('news'))
             <a href="{{ route('news.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-slate-200 hover:bg-slate-800">News</a>

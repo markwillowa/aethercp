@@ -131,6 +131,7 @@
 
     <!-- TAB 2: Campaigns -->
     <div x-show="tab === 'campaigns'" style="display: none;" class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
             <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
                 <tr>
@@ -162,6 +163,7 @@
                 @endforelse
             </tbody>
         </table>
+        </div>
     </div>
 
     <!-- TAB 3: Staff Permissions -->
