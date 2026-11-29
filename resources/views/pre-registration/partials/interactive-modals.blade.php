@@ -3,8 +3,8 @@
 @endphp
 
 <!-- Individual Pre-Registration Popup Modal -->
-<div x-show="openRegModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md" @keydown.escape.window="openRegModal = false">
-    <div class="w-full max-w-lg rounded-2xl bg-gradient-to-b from-[#08152B] to-[#060D1A] border-2 border-amber-400/50 text-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.95)] overflow-hidden ring-1 ring-white/10" @click.away="openRegModal = false">
+<div x-show="openRegModal" x-cloak x-transition.opacity.duration.200ms role="dialog" aria-modal="true" aria-label="Pre-registration" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md" @keydown.escape.window="openRegModal = false">
+    <div class="w-full max-w-lg max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-gradient-to-b from-[#08152B] to-[#060D1A] border-2 border-amber-400/50 text-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.95)] ring-1 ring-white/10" @click.away="openRegModal = false">
         <div class="px-6 py-4 bg-gradient-to-r from-[#0B1C38] via-[#10274E] to-[#0B1C38] border-b border-amber-400/30 flex items-center justify-between">
             <div class="flex items-center gap-2.5">
                 <i data-lucide="sparkles" class="w-5 h-5 text-amber-400"></i>
@@ -83,8 +83,8 @@
 
 <!-- Guild Master Registration Popup Modal -->
 @if($campaign->guild_enabled)
-<div x-show="openGuildModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md" @keydown.escape.window="openGuildModal = false">
-    <div class="w-full max-w-2xl rounded-2xl bg-gradient-to-b from-[#08152B] to-[#060D1A] border-2 border-amber-400/50 text-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.95)] overflow-hidden max-h-[90vh] overflow-y-auto ring-1 ring-white/10" @click.away="openGuildModal = false">
+<div x-show="openGuildModal" x-cloak x-transition.opacity.duration.200ms role="dialog" aria-modal="true" aria-label="Register a guild" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md" @keydown.escape.window="openGuildModal = false">
+    <div class="w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-gradient-to-b from-[#08152B] to-[#060D1A] border-2 border-amber-400/50 text-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.95)] ring-1 ring-white/10" @click.away="openGuildModal = false">
         <div class="px-6 py-4 bg-gradient-to-r from-[#0B1C38] via-[#10274E] to-[#0B1C38] border-b border-amber-400/30 flex items-center justify-between">
             <h3 class="font-cinzel font-bold text-base text-amber-200 uppercase tracking-wider">Become a Guild Master</h3>
             <button type="button" @click="openGuildModal = false" class="text-slate-400 hover:text-white transition-colors cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>

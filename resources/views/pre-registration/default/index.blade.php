@@ -21,7 +21,7 @@
 
 <!-- Sleek Floating Top Navigation Bar -->
 <header class="fixed top-0 inset-x-0 z-50 bg-[#060D1A]/85 backdrop-blur-md border-b border-white/10 shadow-[0_4px_24px_rgba(0,0,0,0.5)]">
-    <div class="max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 h-20 flex items-center justify-between gap-6">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-10 xl:px-16 h-16 sm:h-20 flex items-center justify-between gap-4 xl:gap-6">
         <!-- Brand Logo -->
         <a href="{{ route('portal.home') }}" class="flex items-center gap-3 group shrink-0">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center text-slate-950 font-black shadow-lg shadow-cyan-500/30 group-hover:scale-105 transition-transform border border-cyan-300/40">
@@ -34,7 +34,7 @@
         </a>
 
         <!-- Center Nav Links with Explicit Spacing -->
-        <nav class="hidden md:flex items-center space-x-8 text-xs font-bold text-slate-200 tracking-wide">
+        <nav class="hidden lg:flex items-center gap-6 xl:gap-8 text-xs font-bold text-slate-200 tracking-wide whitespace-nowrap" aria-label="Sections">
             <a href="{{ route('portal.home') }}" class="hover:text-amber-300 transition-colors py-1">Home</a>
             <a href="#hero" class="text-amber-300 font-extrabold flex items-center gap-1.5 py-1">
                 <span>Pre-Registration</span>
@@ -47,7 +47,7 @@
         </nav>
 
         <!-- Right Action Button Group -->
-        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-2 xl:gap-3 shrink-0">
             @if(config('aether.community.discord'))
                 <a href="{{ config('aether.community.discord') }}" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-[#08152B] border border-white/15 flex items-center justify-center text-slate-200 hover:text-amber-300 hover:border-amber-400/50 transition-colors shadow" title="Discord Community">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -63,7 +63,28 @@
                     <span class="hidden sm:inline">Login</span>
                 </a>
             @endguest
+            <!-- Section menu (phones & tablets) -->
+            <button type="button" @click="mobileNav = !mobileNav" :aria-expanded="mobileNav.toString()" aria-controls="prereg-mobile-nav" aria-label="Menu"
+                    class="lg:hidden w-9 h-9 rounded-full bg-[#08152B] border border-white/15 flex items-center justify-center text-slate-200 hover:text-amber-300 hover:border-amber-400/50 transition-colors">
+                <i data-lucide="menu" class="w-4 h-4" x-show="!mobileNav"></i>
+                <i data-lucide="x" class="w-4 h-4" x-show="mobileNav" x-cloak></i>
+            </button>
         </div>
+    </div>
+
+    <!-- Section menu panel (phones & tablets) -->
+    <div id="prereg-mobile-nav" x-show="mobileNav" x-cloak @click.outside="mobileNav = false" @keydown.escape.window="mobileNav = false"
+         x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-1" x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+         class="lg:hidden border-t border-white/10 bg-[#060D1A]/97 backdrop-blur-md">
+        <nav class="max-w-[1440px] mx-auto px-4 sm:px-8 py-3 grid grid-cols-2 gap-1.5 text-sm font-bold" aria-label="Sections">
+            @foreach(['hero' => 'Pre-Registration', 'milestone' => 'Milestones', 'guild-recruitment' => 'Guilds', 'early-bird' => 'Early Bird', 'faq' => 'FAQ'] as $navId => $navLabel)
+                <a href="#{{ $navId }}" @click="mobileNav = false"
+                   class="px-3.5 py-3 rounded-xl transition-colors"
+                   :class="activeSection === '{{ $navId }}' ? 'bg-amber-400/15 text-amber-300' : 'text-slate-200 hover:bg-white/5'">{{ $navLabel }}</a>
+            @endforeach
+            <a href="{{ route('portal.home') }}" class="px-3.5 py-3 rounded-xl text-slate-200 hover:bg-white/5 transition-colors">Home</a>
+        </nav>
     </div>
 </header>
 
