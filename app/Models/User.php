@@ -58,9 +58,28 @@ class User extends Authenticatable
         }
 
         $raw = SiteSetting::get('redeem_staff_permissions', null);
-        $perms = $raw ? (json_decode((string) $raw, true) ?: []) : [];
+        if (!$raw) {
+            return false;
+        }
+        $perms = is_array($raw) ? $raw : json_decode((string) $raw, true);
+        return is_array($perms) && in_array($permission, $perms, true);
+    }
 
-        return in_array($permission, $perms, true);
+    public function hasPreRegistrationPermission(string $permission): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+        if (!$this->isStaff()) {
+            return false;
+        }
+
+        $raw = SiteSetting::get('prereg_staff_permissions', null);
+        if (!$raw) {
+            return false;
+        }
+        $perms = is_array($raw) ? $raw : json_decode((string) $raw, true);
+        return is_array($perms) && in_array($permission, $perms, true);
     }
 
     public function hasCharMgmtPermission(string $permission): bool

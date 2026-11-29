@@ -16,7 +16,19 @@ use App\Http\Controllers\Admin\AdminController;
 | Public Routes
 |--------------------------------------------------------------------------
 */
-Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/home', [HomeController::class, 'index'])->name('portal.home');
+Route::get('/', function (\Illuminate\Http\Request $request) {
+    try {
+        if (app(\App\Services\Module\ModuleManager::class)->isEnabled('pre_registration')) {
+            $preRegService = app(\App\Services\PreRegistration\PreRegistrationService::class);
+            if ($preRegService->resolvePublicCampaign()) {
+                return app(\App\Http\Controllers\Public\PreRegistrationController::class)->index($request);
+            }
+        }
+    } catch (\Throwable) {
+    }
+    return app(HomeController::class)->index();
+})->name('home');
 
 // News & CMS
 Route::middleware('module:news')->group(function () {
@@ -190,6 +202,20 @@ Route::middleware('auth')->group(function () {
     // Backward-compatibility aliases for /inbox
     Route::get('/inbox', fn() => redirect()->route('escrow.index'))->name('inbox.index');
     Route::post('/inbox/{item}/claim-storage', [\App\Http\Controllers\Public\EscrowInboxController::class, 'claimToStorage'])->name('inbox.claim-storage');
+});
+
+// Unified Pre-Registration & Community Campaigns (Gated by 'pre_registration' module)
+Route::middleware('module:pre_registration')->group(function () {
+    Route::get('/pre-register', [\App\Http\Controllers\Public\PreRegistrationController::class, 'index'])->name('pre-register.index');
+    Route::get('/pre-register/{slug}', [\App\Http\Controllers\Public\PreRegistrationController::class, 'index'])->name('pre-register.campaign');
+    Route::post('/pre-register/{slug?}', [\App\Http\Controllers\Public\PreRegistrationController::class, 'storeIndividual'])->middleware('throttle:10,1')->name('pre-register.store');
+    Route::post('/pre-register-lookup/{slug?}', [\App\Http\Controllers\Public\PreRegistrationController::class, 'lookup'])->middleware('throttle:15,1')->name('pre-register.lookup');
+    Route::post('/pre-register-guild/{slug?}', [\App\Http\Controllers\Public\PreRegistrationController::class, 'storeGuild'])->middleware('throttle:5,1')->name('pre-register.guild.store');
+    Route::post('/pre-register-guild/{guild}/join', [\App\Http\Controllers\Public\PreRegistrationController::class, 'requestJoinGuild'])->middleware('throttle:10,1')->name('pre-register.guild.join');
+    Route::post('/pre-register-guild/membership/{membership}/cancel', [\App\Http\Controllers\Public\PreRegistrationController::class, 'cancelGuildRequest'])->name('pre-register.guild.cancel');
+    Route::post('/pre-register-guild/membership/{membership}/leave', [\App\Http\Controllers\Public\PreRegistrationController::class, 'leaveGuild'])->name('pre-register.guild.leave');
+    Route::post('/pre-register-guild/membership/{membership}/decide', [\App\Http\Controllers\Public\PreRegistrationController::class, 'decideMembership'])->name('pre-register.guild.decide');
+    Route::post('/pre-register-guild/{guild}/recruitment', [\App\Http\Controllers\Public\PreRegistrationController::class, 'toggleGuildRecruitment'])->name('pre-register.guild.recruitment');
 });
 
 /*
@@ -457,6 +483,39 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::post('/reputation/levels', [\App\Http\Controllers\Admin\AdminForumController::class, 'updateReputationLevels'])->name('reputation.levels.update');
         Route::get('/reputation/history', [\App\Http\Controllers\Admin\AdminForumController::class, 'reputationHistory'])->name('reputation.history');
         Route::post('/reputation/adjust', [\App\Http\Controllers\Admin\AdminForumController::class, 'manualAdjust'])->name('reputation.adjust');
+    });
+
+    // Pre-Registration & Campaign Management (Gated by 'pre_registration' module)
+    Route::middleware('module:pre_registration')->prefix('pre-registration')->name('pre-registration.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'index'])->name('index');
+        Route::post('/campaigns', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'storeCampaign'])->name('campaigns.store');
+        Route::put('/campaigns/{campaign}', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'updateCampaign'])->name('campaigns.update');
+        Route::post('/campaigns/{campaign}/duplicate', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'duplicateCampaign'])->name('campaigns.duplicate');
+        Route::get('/campaigns/{campaign}/export', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'exportCsv'])->name('campaigns.export');
+
+        Route::post('/registrations/{registration}/approve', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'approveRegistration'])->name('registrations.approve');
+        Route::post('/registrations/{registration}/reject', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'rejectRegistration'])->name('registrations.reject');
+        Route::post('/registrations/{registration}/convert', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'convertRegistration'])->name('registrations.convert');
+        Route::post('/registrations/bulk', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'bulkRegistrations'])->name('registrations.bulk');
+
+        Route::post('/campaigns/{campaign}/milestones', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'storeMilestone'])->name('milestones.store');
+        Route::delete('/milestones/{milestone}', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'deleteMilestone'])->name('milestones.delete');
+
+        Route::post('/campaigns/{campaign}/early-bird', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'storeEarlyBirdTier'])->name('early-bird.store');
+        Route::delete('/early-bird/{tier}', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'deleteEarlyBirdTier'])->name('early-bird.delete');
+
+        Route::post('/guilds/{guild}/approve', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'approveGuild'])->name('guilds.approve');
+        Route::post('/guilds/{guild}/reject', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'rejectGuild'])->name('guilds.reject');
+        Route::post('/guilds/{guild}/featured', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'toggleGuildFeatured'])->name('guilds.featured');
+        Route::post('/campaigns/{campaign}/guild-rewards', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'storeGuildReward'])->name('guild-rewards.store');
+
+        Route::post('/campaigns/{campaign}/distributions/process', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'processDistributions'])->name('distributions.process');
+        Route::post('/distributions/{distribution}/retry', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'retryDistribution'])->name('distributions.retry');
+
+        Route::post('/campaigns/{campaign}/faqs', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'storeFaq'])->name('faqs.store');
+        Route::delete('/faqs/{faq}', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'deleteFaq'])->name('faqs.delete');
+
+        Route::post('/permissions', [\App\Http\Controllers\Admin\AdminPreRegistrationController::class, 'updatePermissions'])->name('permissions.update');
     });
 });
 

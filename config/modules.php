@@ -15,6 +15,12 @@ return [
             'enabled' => true,
             'protected' => true, // Essential core module
         ],
+        'pre_registration' => [
+            'name' => 'Pre-Registration & Campaigns',
+            'description' => 'Unified pre-registration campaigns, milestone & early-bird rewards, guild recruitment, and referral tracking.',
+            'version' => '1.0.0',
+            'enabled' => true,
+        ],
         'character' => [
             'name' => 'Character Profiles',
             'description' => 'Character viewer, management, self-services, equipment, and unstuck tools.',

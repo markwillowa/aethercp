@@ -21,7 +21,7 @@
 
             <!-- Desktop Menu Links -->
             <div class="hidden md:flex items-center space-x-1">
-                <a href="{{ route('home') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('home') ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                <a href="{{ $modMgr->isEnabled('pre_registration') ? route('portal.home') : route('home') }}" class="px-3 py-2 rounded-lg text-sm font-medium transition-colors {{ request()->routeIs('home', 'portal.home') ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                     Home
                 </a>
                 @if($modMgr->isEnabled('news'))
