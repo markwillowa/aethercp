@@ -220,6 +220,23 @@ class PreRegistrationCampaign extends Model
     }
 
     /**
+     * Section links for the Landverse landing page, limited to the features this campaign has enabled.
+     *
+     * @return array<int, array{id: string, label: string, icon: string}>
+     */
+    public static function landingNav(self $campaign): array
+    {
+        return array_values(array_filter([
+            $campaign->milestone_enabled ? ['id' => 'milestones', 'label' => 'Milestones', 'icon' => 'trophy'] : null,
+            ['id' => 'news', 'label' => 'Perks', 'icon' => 'gift'],
+            ['id' => 'classes', 'label' => 'Classes', 'icon' => 'swords'],
+            $campaign->guild_enabled ? ['id' => 'guilds', 'label' => 'Guilds', 'icon' => 'flag'] : null,
+            ($campaign->early_bird_enabled || $campaign->referral_enabled) ? ['id' => 'early-bird', 'label' => 'Early Bird', 'icon' => 'crown'] : null,
+            ['id' => 'faq', 'label' => 'FAQ', 'icon' => 'help-circle'],
+        ]));
+    }
+
+    /**
      * Admin-configurable landing images, keyed by "section.field".
      * `fallback` is the bundled image the landing themes use when the slot is empty
      * (null = the slot is simply hidden when empty).
