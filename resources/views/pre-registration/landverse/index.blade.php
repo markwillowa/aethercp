@@ -11,14 +11,14 @@
         $serverName = $rawServerName ?: 'FreynixRO';
     }
 
-    // Section Background Images & Optional Character Art (Admin configurable with /themes/pre-registration fallback)
-    $heroBg       = $campaign->sectionImage('hero', 'image_url') ?: asset('themes/pre-registration/image-0.jpg');
+    // Section Background Images & Optional Character Art (Admin configurable with /themes/pre-register fallback)
+    $heroBg       = $campaign->sectionImage('hero', 'image_url') ?: asset('themes/pre-register/image-0.jpg');
     $heroChar     = $campaign->sectionImage('hero', 'char_url');
-    $milestoneBg  = $campaign->sectionImage('milestones', 'image_url') ?: asset('themes/pre-registration/image-1.jpg');
+    $milestoneBg  = $campaign->sectionImage('milestones', 'image_url') ?: asset('themes/pre-register/image-1.jpg');
     $milestoneChar = $campaign->sectionImage('milestones', 'char_url');
-    $guildBg      = $campaign->sectionImage('guilds', 'image_url') ?: asset('themes/pre-registration/image-2.jpg');
-    $earlyBirdBg  = $campaign->sectionImage('early_bird', 'image_url') ?: asset('themes/pre-registration/image-3.jpg');
-    $faqBg        = $campaign->sectionImage('faq', 'image_url') ?: asset('themes/pre-registration/image-4.jpg');
+    $guildBg      = $campaign->sectionImage('guilds', 'image_url') ?: asset('themes/pre-register/image-2.jpg');
+    $earlyBirdBg  = $campaign->sectionImage('early_bird', 'image_url') ?: asset('themes/pre-register/image-3.jpg');
+    $faqBg        = $campaign->sectionImage('faq', 'image_url') ?: asset('themes/pre-register/image-4.jpg');
 
     $milestones = $campaign->milestones->where('is_enabled', true);
     $maxTarget = max(1, $milestones->max('target_count') ?: 1000);
@@ -346,7 +346,7 @@
 
 <!-- SECTION 4: CHARACTER CLASSES (Aligned 6-Card Grid with Class Sprites) -->
 <section id="classes" class="prereg-section bg-gradient-to-b from-[#F0F7FF] to-white overflow-hidden flex items-center">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 w-full space-y-10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 lg:py-8 w-full space-y-10 lg:space-y-6">
         
         <div class="text-center space-y-2">
             <span class="px-3.5 py-1 rounded-full bg-blue-100 text-blue-700 text-[11px] font-bold uppercase tracking-wider inline-block">
@@ -371,13 +371,13 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
             @foreach($classes as $cls)
-                <div class="landverse-card p-6 flex flex-col items-center text-center justify-between h-full group">
+                <div class="landverse-card p-6 lg:p-5 flex flex-col items-center text-center justify-between h-full group">
                     <div class="w-full">
-                        <div class="h-32 flex items-center justify-center relative mb-4">
-                            <div class="w-24 h-24 rounded-full {{ $cls['bg'] }} absolute"></div>
+                        <div class="h-32 lg:h-24 flex items-center justify-center relative mb-4 lg:mb-3">
+                            <div class="w-24 h-24 lg:w-20 lg:h-20 rounded-full {{ $cls['bg'] }} absolute"></div>
                             <img src="{{ route('theme.asset', ['theme' => 'aether-chronicles', 'path' => 'images/characters/' . $cls['img']]) }}"
                                  alt="{{ $cls['name'] }}"
-                                 class="h-28 object-contain relative z-10 group-hover:scale-110 transition-transform duration-300 drop-shadow-md">
+                                 class="h-28 lg:h-24 object-contain relative z-10 group-hover:scale-110 transition-transform duration-300 drop-shadow-md">
                         </div>
                         <span class="px-2.5 py-0.5 rounded-full {{ $cls['pill'] }} text-[10px] font-bold uppercase tracking-wider inline-block mb-2">{{ $cls['tag'] }}</span>
                         <h4 class="font-cinzel font-black text-base text-slate-900 mb-1.5">{{ $cls['name'] }}</h4>

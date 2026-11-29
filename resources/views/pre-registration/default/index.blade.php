@@ -14,7 +14,7 @@
         $serverName = $rawServerName ?: 'FreynixRO';
     }
     $heroBg = $campaign->sectionImage('hero', 'image_url') ?: asset('themes/pre-register/image-0.jpg');
-    $heroChar = $campaign->sectionImage('hero', 'char_url') ?: route('theme.asset', ['theme' => 'aether-chronicles', 'path' => 'images/angeling_transparent.png']);
+    $heroChar = $campaign->sectionImage('hero', 'char_url');
     $milestoneBg = $campaign->sectionImage('milestones', 'image_url') ?: asset('themes/pre-register/image-1.jpg');
     $milestoneChar = $campaign->sectionImage('milestones', 'char_url') ?: route('theme.asset', ['theme' => 'aether-chronicles', 'path' => 'images/chronicle-seal.png']);
 @endphp
@@ -47,20 +47,20 @@
         </nav>
 
         <!-- Right Action Button Group -->
-        <div class="flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
             @if(config('aether.community.discord'))
                 <a href="{{ config('aether.community.discord') }}" target="_blank" rel="noopener" class="w-9 h-9 rounded-full bg-[#08152B] border border-white/15 flex items-center justify-center text-slate-200 hover:text-amber-300 hover:border-amber-400/50 transition-colors shadow" title="Discord Community">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
                 </a>
             @endif
-            <a href="{{ route('portal.home') }}" class="px-5 py-2 rounded-full bg-[#08152B] border border-amber-400/40 hover:border-amber-400 text-amber-200 hover:text-white font-cinzel font-bold text-xs uppercase tracking-wider transition-all shadow flex items-center gap-1.5">
+            <a href="{{ route('portal.home') }}" aria-label="Official Website" title="Official Website" class="px-2.5 sm:px-5 py-2 rounded-full bg-[#08152B] border border-amber-400/40 hover:border-amber-400 text-amber-200 hover:text-white font-cinzel font-bold text-xs uppercase tracking-wider transition-all shadow flex items-center gap-1.5">
                 <i data-lucide="globe" class="w-3.5 h-3.5 text-cyan-400"></i>
-                <span>Official Website</span>
+                <span class="hidden sm:inline">Official Website</span>
             </a>
             @guest
-                <a href="{{ route('login') }}" class="px-5 py-2 rounded-full bg-white text-slate-950 hover:bg-amber-300 font-cinzel font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-1.5 transition-all">
+                <a href="{{ route('login') }}" aria-label="Login" title="Login" class="px-2.5 sm:px-5 py-2 rounded-full bg-white text-slate-950 hover:bg-amber-300 font-cinzel font-bold text-xs uppercase tracking-wider shadow-lg flex items-center gap-1.5 transition-all">
                     <i data-lucide="user" class="w-3.5 h-3.5"></i>
-                    <span>Login</span>
+                    <span class="hidden sm:inline">Login</span>
                 </a>
             @endguest
         </div>
@@ -81,9 +81,14 @@
     <div class="absolute inset-0 bg-gradient-to-r from-[#060D1A]/85 via-[#060D1A]/50 via-40% to-transparent pointer-events-none"></div>
     <div class="absolute inset-0 bg-gradient-to-t from-[#060D1A] via-transparent via-30% to-[#060D1A]/60 pointer-events-none"></div>
 
+    <!-- Optional Hero Character Art (Admin → Campaigns → Section Images) -->
+    @if($heroChar)
+        <img src="{{ $heroChar }}" alt="" class="hidden lg:block absolute right-[4%] bottom-28 h-[62%] max-w-[42%] object-contain object-bottom pointer-events-none drop-shadow-[0_10px_30px_rgba(0,0,0,0.8)] aether-float">
+    @endif
+
     <!-- Main Content Container: Left-Anchored, Clean Vertical Clearance Below Navbar -->
     <div class="w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-16 relative z-10 pt-6 sm:pt-10">
-        <div class="max-w-2xl text-left space-y-4 sm:space-y-5">
+        <div class="max-w-3xl text-left space-y-4 sm:space-y-5">
             <!-- Stylized Dynamic Server Name & Pre-Registration Title Badge -->
             <div class="space-y-1.5">
                 <div class="flex items-center gap-2.5">
@@ -94,7 +99,7 @@
                 </div>
 
                 <!-- PRE-REGISTRATION TITLE (Crisp Gold with Dark Navy Stroke & Multi-Layer Shadows for Maximum Contrast) -->
-                <h1 class="font-cinzel text-4xl sm:text-6xl lg:text-7xl font-black uppercase tracking-wider leading-none whitespace-nowrap"
+                <h1 class="font-cinzel text-[clamp(1.75rem,7.2vw,4.5rem)] font-black uppercase tracking-wider leading-none whitespace-nowrap"
                     style="background: linear-gradient(180deg, #FFFFFF 0%, #FFF4C2 22%, #F5C028 50%, #C87E12 80%, #78350F 100%);
                            -webkit-background-clip: text;
                            -webkit-text-fill-color: transparent;
@@ -123,34 +128,34 @@
 
             <!-- Sleek Horizontal Countdown Bar (Deep royal navy & gold palette matching the background art) -->
             <div class="pt-1">
-                <div class="inline-flex items-center divide-x divide-amber-400/30 bg-gradient-to-r from-[#08152B]/95 via-[#0B1C38]/95 to-[#08152B]/95 border border-amber-400/60 rounded-2xl p-2.5 shadow-[0_12px_36px_rgba(6,13,26,0.9)]">
+                <div class="inline-flex items-center divide-x divide-amber-400/30 bg-gradient-to-r from-[#08152B]/95 via-[#0B1C38]/95 to-[#08152B]/95 border border-amber-400/60 rounded-2xl p-2 sm:p-2.5 shadow-[0_12px_36px_rgba(6,13,26,0.9)] max-w-full">
                     <!-- Days -->
-                    <div class="px-3.5 sm:px-5 py-1 flex items-center gap-2.5">
-                        <i data-lucide="calendar" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                    <div class="px-2.5 sm:px-5 py-1 flex items-center gap-2.5">
+                        <i data-lucide="calendar" class="hidden sm:block w-4 h-4 text-amber-400 shrink-0"></i>
                         <div class="text-left leading-none">
                             <span class="text-xl sm:text-2xl font-black font-mono text-white block leading-none" style="text-shadow: 0 2px 6px rgba(0,0,0,0.8);" x-text="days">00</span>
                             <span class="text-[9px] sm:text-[10px] text-amber-200 font-bold uppercase tracking-wider block mt-1">Days</span>
                         </div>
                     </div>
                     <!-- Hours -->
-                    <div class="px-3.5 sm:px-5 py-1 flex items-center gap-2.5">
-                        <i data-lucide="clock" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                    <div class="px-2.5 sm:px-5 py-1 flex items-center gap-2.5">
+                        <i data-lucide="clock" class="hidden sm:block w-4 h-4 text-amber-400 shrink-0"></i>
                         <div class="text-left leading-none">
                             <span class="text-xl sm:text-2xl font-black font-mono text-white block leading-none" style="text-shadow: 0 2px 6px rgba(0,0,0,0.8);" x-text="hours">00</span>
                             <span class="text-[9px] sm:text-[10px] text-amber-200 font-bold uppercase tracking-wider block mt-1">Hours</span>
                         </div>
                     </div>
                     <!-- Minutes -->
-                    <div class="px-3.5 sm:px-5 py-1 flex items-center gap-2.5">
-                        <i data-lucide="hourglass" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                    <div class="px-2.5 sm:px-5 py-1 flex items-center gap-2.5">
+                        <i data-lucide="hourglass" class="hidden sm:block w-4 h-4 text-amber-400 shrink-0"></i>
                         <div class="text-left leading-none">
                             <span class="text-xl sm:text-2xl font-black font-mono text-white block leading-none" style="text-shadow: 0 2px 6px rgba(0,0,0,0.8);" x-text="mins">00</span>
                             <span class="text-[9px] sm:text-[10px] text-amber-200 font-bold uppercase tracking-wider block mt-1">Minutes</span>
                         </div>
                     </div>
                     <!-- Seconds -->
-                    <div class="px-3.5 sm:px-5 py-1 flex items-center gap-2.5">
-                        <i data-lucide="star" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                    <div class="px-2.5 sm:px-5 py-1 flex items-center gap-2.5">
+                        <i data-lucide="star" class="hidden sm:block w-4 h-4 text-amber-400 shrink-0"></i>
                         <div class="text-left leading-none">
                             <span class="text-xl sm:text-2xl font-black font-mono text-white block leading-none" style="text-shadow: 0 2px 6px rgba(0,0,0,0.8);" x-text="secs">00</span>
                             <span class="text-[9px] sm:text-[10px] text-amber-200 font-bold uppercase tracking-wider block mt-1">Seconds</span>

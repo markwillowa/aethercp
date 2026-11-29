@@ -21,7 +21,9 @@ use App\Services\PreRegistration\PreRegistrationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PreRegistrationSystemTest extends TestCase
@@ -364,5 +366,98 @@ class PreRegistrationSystemTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame('default', $campLandverse->fresh()->getTheme());
+    }
+
+    protected function campaignUpdatePayload(PreRegistrationCampaign $campaign, array $extra = []): array
+    {
+        return array_merge([
+            'name' => $campaign->name,
+            'slug' => $campaign->slug,
+            'status' => $campaign->status,
+            'registration_mode' => 'pre_reg_only',
+            'theme' => $campaign->getTheme(),
+            'recalculation_policy' => 'keep_unlocked',
+            'is_public' => 1,
+            'individual_enabled' => 1,
+            'guild_enabled' => 1,
+            'referral_enabled' => 1,
+            'milestone_enabled' => 1,
+            'early_bird_enabled' => 1,
+            'guild_rewards_enabled' => 1,
+        ], $extra);
+    }
+
+    public function test_admin_section_images_accept_urls_uploads_and_reset(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin', 'username' => 'images_admin']);
+        $campaign = $this->makeCampaign(['slug' => 'images-test', 'theme' => 'landverse']);
+
+        // URL for the hero, an uploaded file for the FAQ background, character art for milestones
+        $this->actingAs($admin)->put(route('admin.pre-registration.campaigns.update', $campaign), $this->campaignUpdatePayload($campaign, [
+            'section_images' => [
+                'hero' => ['image_url' => 'https://cdn.example.test/hero.jpg', 'char_url' => ''],
+                'milestones' => ['image_url' => '', 'char_url' => '/images/seal.png'],
+                'faq' => ['image_url' => 'https://ignored.example.test/faq.jpg'],
+            ],
+            'section_image_files' => [
+                'faq' => ['image_url' => UploadedFile::fake()->image('faq.jpg', 1600, 900)],
+            ],
+        ]))->assertSessionHasNoErrors()->assertRedirect();
+
+        $campaign->refresh();
+        $this->assertSame('https://cdn.example.test/hero.jpg', $campaign->sectionImage('hero'));
+        $this->assertNull($campaign->sectionImage('hero', 'char_url'));
+        $this->assertSame('/images/seal.png', $campaign->sectionImage('milestones', 'char_url'));
+        $faqUrl = $campaign->sectionImage('faq');
+        $this->assertStringStartsWith('/storage/pre-registration/sections/', $faqUrl, 'upload should win over a typed URL');
+        Storage::disk('public')->assertExists(str_replace('/storage/', '', $faqUrl));
+
+        // Public landing page uses the custom images and falls back to the bundled ones elsewhere
+        $page = $this->get(route('pre-register.campaign', ['slug' => 'images-test']))->assertOk();
+        $page->assertSee('https://cdn.example.test/hero.jpg', false);
+        $page->assertSee($faqUrl, false);
+        $page->assertSee('themes/pre-register/image-2.jpg', false);
+        $page->assertDontSee('themes/pre-registration/', false);
+
+        // Reset puts the hero back on the theme default and leaves other slots untouched
+        $this->actingAs($admin)->put(route('admin.pre-registration.campaigns.update', $campaign), $this->campaignUpdatePayload($campaign, [
+            'section_images_reset' => ['hero' => ['image_url' => '1']],
+        ]))->assertSessionHasNoErrors();
+
+        $campaign->refresh();
+        $this->assertNull($campaign->sectionImage('hero'));
+        $this->assertSame($faqUrl, $campaign->sectionImage('faq'));
+    }
+
+    public function test_admin_section_images_reject_unsafe_urls_and_non_images(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create(['role' => 'admin', 'username' => 'images_admin2']);
+        $campaign = $this->makeCampaign(['slug' => 'images-invalid']);
+
+        $this->actingAs($admin)->put(route('admin.pre-registration.campaigns.update', $campaign), $this->campaignUpdatePayload($campaign, [
+            'section_images' => ['hero' => ['image_url' => 'javascript:alert(1)']],
+            'section_image_files' => ['faq' => ['image_url' => UploadedFile::fake()->create('notes.pdf', 10, 'application/pdf')]],
+        ]))->assertSessionHasErrors(['section_images.hero.image_url', 'section_image_files.faq.image_url']);
+
+        $this->assertNull($campaign->fresh()->sectionImage('hero'));
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
+
+    public function test_default_theme_renders_hero_character_art_only_when_set(): void
+    {
+        $campaign = $this->makeCampaign(['slug' => 'default-char', 'theme' => 'default']);
+
+        $this->get(route('pre-register.campaign', ['slug' => 'default-char']))->assertOk()
+            ->assertDontSee('right-[4%] bottom-28', false);
+
+        $sections = collect(PreRegistrationCampaign::defaultSectionConfig())
+            ->map(fn ($s) => $s['key'] === 'hero' ? $s + ['char_url' => 'https://cdn.example.test/hero-char.png'] : $s)
+            ->all();
+        $campaign->update(['section_config' => $sections]);
+
+        $this->get(route('pre-register.campaign', ['slug' => 'default-char']))->assertOk()
+            ->assertSee('https://cdn.example.test/hero-char.png', false);
     }
 }

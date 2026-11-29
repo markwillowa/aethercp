@@ -218,4 +218,22 @@ class PreRegistrationCampaign extends Model
         }
         return $default;
     }
+
+    /**
+     * Admin-configurable landing images, keyed by "section.field".
+     * `fallback` is the bundled image the landing themes use when the slot is empty
+     * (null = the slot is simply hidden when empty).
+     */
+    public static function sectionImageSlots(): array
+    {
+        return [
+            'hero.image_url' => ['section' => 'hero', 'field' => 'image_url', 'label' => 'Hero Background', 'kind' => 'background', 'fallback' => 'themes/pre-register/image-0.jpg'],
+            'hero.char_url' => ['section' => 'hero', 'field' => 'char_url', 'label' => 'Hero Character Art', 'kind' => 'character', 'fallback' => null],
+            'milestones.image_url' => ['section' => 'milestones', 'field' => 'image_url', 'label' => 'Milestone Background', 'kind' => 'background', 'fallback' => 'themes/pre-register/image-1.jpg'],
+            'milestones.char_url' => ['section' => 'milestones', 'field' => 'char_url', 'label' => 'Milestone Character Art', 'kind' => 'character', 'fallback' => null],
+            'guilds.image_url' => ['section' => 'guilds', 'field' => 'image_url', 'label' => 'Guild Recruitment Background', 'kind' => 'background', 'fallback' => 'themes/pre-register/image-2.jpg'],
+            'early_bird.image_url' => ['section' => 'early_bird', 'field' => 'image_url', 'label' => 'Early Bird Background', 'kind' => 'background', 'fallback' => 'themes/pre-register/image-3.jpg'],
+            'faq.image_url' => ['section' => 'faq', 'field' => 'image_url', 'label' => 'FAQ Background', 'kind' => 'background', 'fallback' => 'themes/pre-register/image-4.jpg'],
+        ];
+    }
 }

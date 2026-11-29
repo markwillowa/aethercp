@@ -143,7 +143,7 @@
                         <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 font-semibold">Duplicate</button>
                     </form>
                 </div>
-                <form method="POST" action="{{ route('admin.pre-registration.campaigns.update', $campaign) }}" class="space-y-3">
+                <form method="POST" action="{{ route('admin.pre-registration.campaigns.update', $campaign) }}" enctype="multipart/form-data" class="space-y-3">
                     @csrf @method('PUT')
                     <div class="grid grid-cols-2 gap-3">
                         <input type="text" name="name" value="{{ $campaign->name }}" required class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-white">
@@ -191,18 +191,7 @@
                         <label class="flex items-center gap-1.5"><input type="checkbox" name="early_bird_enabled" value="1" {{ $campaign->early_bird_enabled ? 'checked' : '' }}> Early Bird</label>
                         <label class="flex items-center gap-1.5"><input type="checkbox" name="guild_rewards_enabled" value="1" {{ $campaign->guild_rewards_enabled ? 'checked' : '' }}> Guild Rewards</label>
                     </div>
-                    <div id="section-images" class="pt-3 border-t border-slate-800 space-y-2.5">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400 block">Per-Section Image URLs (Customize Landing Sections)</span>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div><label class="text-[10px] text-slate-400 block mb-0.5">Hero Background URL</label><input type="text" name="section_images[hero][image_url]" value="{{ $campaign->sectionImage('hero', 'image_url') }}" placeholder="Hero Background Image URL" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"></div>
-                            <div><label class="text-[10px] text-slate-400 block mb-0.5">Hero Character Art URL</label><input type="text" name="section_images[hero][char_url]" value="{{ $campaign->sectionImage('hero', 'char_url') }}" placeholder="Hero Character Art URL" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"></div>
-                            <div><label class="text-[10px] text-slate-400 block mb-0.5">Milestone Background URL</label><input type="text" name="section_images[milestones][image_url]" value="{{ $campaign->sectionImage('milestones', 'image_url') }}" placeholder="Milestone Background Image URL" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"></div>
-                            <div><label class="text-[10px] text-slate-400 block mb-0.5">Milestone Character Art URL</label><input type="text" name="section_images[milestones][char_url]" value="{{ $campaign->sectionImage('milestones', 'char_url') }}" placeholder="Milestone Character Art URL" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"></div>
-                            <div><label class="text-[10px] text-slate-400 block mb-0.5">Guild Recruitment Background URL</label><input type="text" name="section_images[guilds][image_url]" value="{{ $campaign->sectionImage('guilds', 'image_url') }}" placeholder="Guild Recruitment Background URL" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"></div>
-                            <div><label class="text-[10px] text-slate-400 block mb-0.5">Early Bird Background URL</label><input type="text" name="section_images[early_bird][image_url]" value="{{ $campaign->sectionImage('early_bird', 'image_url') }}" placeholder="Early Bird Background URL" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"></div>
-                            <div class="sm:col-span-2"><label class="text-[10px] text-slate-400 block mb-0.5">FAQ Background URL</label><input type="text" name="section_images[faq][image_url]" value="{{ $campaign->sectionImage('faq', 'image_url') }}" placeholder="FAQ Background URL" class="w-full px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-white text-[11px]"></div>
-                        </div>
-                    </div>
+                    @include('admin.pre-registration.partials.section-images', ['campaign' => $campaign])
                     <div class="pt-2">
                         <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold uppercase cursor-pointer shadow-lg transition-colors">Save Campaign Settings</button>
                     </div>
