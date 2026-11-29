@@ -33,22 +33,14 @@ class RagnarokDatabaseSeeder extends Seeder
                     'birthdate' => '2000-01-01',
                 ],
                 [
+                    // Demo player only. No admin/GM account is seeded: the administrator is created by the installer.
                     'account_id' => 2000000,
-                    'userid' => 'malda009',
-                    'plain_pass' => 'Maki0913$',
+                    'userid' => 'aether_knight',
+                    'plain_pass' => 'Password123!',
                     'sex' => 'M',
-                    'email' => 'owner@freynix.local',
-                    'group_id' => 99,
-                    'birthdate' => '1995-09-13',
-                ],
-                [
-                    'account_id' => 2000001,
-                    'userid' => 'admin',
-                    'plain_pass' => 'Admin1234!',
-                    'sex' => 'M',
-                    'email' => 'admin@freynix.local',
-                    'group_id' => 99,
-                    'birthdate' => '1990-01-01',
+                    'email' => 'knight@aether.local',
+                    'group_id' => 0,
+                    'birthdate' => '2000-01-01',
                 ],
                 [
                     'account_id' => 2000002,

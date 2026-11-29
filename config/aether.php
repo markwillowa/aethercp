@@ -83,5 +83,19 @@ return [
         'emblems' => env('AETHER_CACHE_EMBLEMS', 86400), // 24 hours
         'item_db' => env('AETHER_CACHE_ITEMS', 3600), // 1 hour
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Initial Administrator (seeding only)
+    |--------------------------------------------------------------------------
+    | Used by `php artisan db:seed` / AetherDatabaseSeeder when you want the seeder
+    | to create the first admin. Nothing is created unless all three are set.
+    | The web installer and `php artisan aether:install` ask for these instead.
+    */
+    'initial_admin' => [
+        'username' => env('AETHER_ADMIN_USERNAME'),
+        'email' => env('AETHER_ADMIN_EMAIL'),
+        'password' => env('AETHER_ADMIN_PASSWORD'),
+    ],
 ];
 

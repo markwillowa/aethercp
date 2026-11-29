@@ -163,7 +163,13 @@ class CharacterViewController extends Controller
                 mkdir($uploadDir, 0755, true);
             }
             $file = $request->file('avatar_file');
-            $filename = 'avatar_char_' . $charId . '_' . time() . '.' . $file->getClientOriginalExtension();
+            // Extension comes from the detected content type, never from the uploader's filename,
+            // so an image-polyglot named "x.html" can't be served as HTML from our domain.
+            $ext = match ($file->getMimeType()) {
+                'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp',
+                default => abort(422, 'Unsupported image type.'),
+            };
+            $filename = 'avatar_char_' . $charId . '_' . time() . '_' . \Illuminate\Support\Str::random(8) . '.' . $ext;
             $file->move($uploadDir, $filename);
             $avatarPath = asset('uploads/avatars/' . $filename);
         } elseif ($request->filled('avatar_url')) {

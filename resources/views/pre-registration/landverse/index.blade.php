@@ -436,7 +436,7 @@
                         @else
                             <ul class="space-y-2 max-h-72 overflow-y-auto pr-1">
                                 @foreach($approvedGuilds as $g)
-                                    <li x-show="!guildSearch || '{{ strtolower(addslashes($g->name . ' ' . $g->leader_name)) }}'.includes(guildSearch.toLowerCase())"
+                                    <li x-show="!guildSearch || @js(strtolower($g->name . ' ' . $g->leader_name)).includes(guildSearch.toLowerCase())"
                                         class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-100 hover:border-blue-200 transition-colors">
                                         <span class="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center overflow-hidden shrink-0">
                                             @if($g->emblem_url)

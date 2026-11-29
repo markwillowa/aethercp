@@ -18,10 +18,12 @@ class AetherDatabaseSeeder extends Seeder
      * Run the database seeds.
      *
      * @param array|null $modules If provided, only seeds the specified modules.
+     *                            null = everything; an empty array = nothing.
      */
     public function run(?array $modules = null): void
     {
-        $all = $modules === null || empty($modules);
+        $all = $modules === null;
+        $modules ??= [];
 
         if ($all || in_array('admin', $modules)) {
             $this->seedAdminUsers();
@@ -53,37 +55,38 @@ class AetherDatabaseSeeder extends Seeder
     }
 
     /**
-     * Seed initial admin users.
+     * Create the first administrator from config('aether.initial_admin')
+     * (AETHER_ADMIN_USERNAME / AETHER_ADMIN_EMAIL / AETHER_ADMIN_PASSWORD).
+     * No account is created from hardcoded defaults.
      */
-    public function seedAdminUsers(): User
+    public function seedAdminUsers(): ?User
     {
-        $admin = User::updateOrCreate(
-            ['username' => 'admin'],
-            [
-                'name' => 'Aether Administrator',
-                'email' => 'admin@freynix.local',
-                'password' => Hash::make('Admin1234!'),
-                'account_id' => 2000001,
-                'role' => 'admin',
-                'is_active' => true,
-            ]
-        );
-        $admin->plain_password = 'Admin1234!';
-        $admin->syncToRagnarokLogin();
+        $cfg = config('aether.initial_admin', []);
+        $username = trim((string) ($cfg['username'] ?? ''));
+        $email = trim((string) ($cfg['email'] ?? ''));
+        $password = (string) ($cfg['password'] ?? '');
 
-        $owner = User::updateOrCreate(
-            ['username' => 'malda009'],
+        if ($username === '' || $email === '' || $password === '') {
+            $this->command?->warn('Skipping admin account: set AETHER_ADMIN_USERNAME, AETHER_ADMIN_EMAIL and AETHER_ADMIN_PASSWORD, or create it with the installer.');
+            return null;
+        }
+        if (strlen($password) < 8) {
+            $this->command?->warn('Skipping admin account: AETHER_ADMIN_PASSWORD must be at least 8 characters.');
+            return null;
+        }
+
+        $admin = User::updateOrCreate(
+            ['username' => $username],
             [
-                'name' => 'Server Owner',
-                'email' => 'owner@freynix.local',
-                'password' => Hash::make('Maki0913$'),
-                'account_id' => 2000000,
+                'name' => $username,
+                'email' => $email,
+                'password' => Hash::make($password),
                 'role' => 'admin',
                 'is_active' => true,
             ]
         );
-        $owner->plain_password = 'Maki0913$';
-        $owner->syncToRagnarokLogin();
+        $admin->plain_password = $password;
+        $admin->syncToRagnarokLogin();
 
         return $admin;
     }

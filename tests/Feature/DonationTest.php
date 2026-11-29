@@ -30,6 +30,8 @@ class DonationTest extends TestCase
             'database' => ':memory:',
             'prefix' => '',
         ]]);
+        // The connection may already be resolved against MySQL; drop it so the in-memory config is used
+        \Illuminate\Support\Facades\DB::purge('ragnarok');
 
         Schema::connection('ragnarok')->create('acc_reg_num', function ($table) {
             $table->increments('id');
@@ -236,16 +238,15 @@ class DonationTest extends TestCase
         $this->assertNotNull($reg);
         $this->assertEquals(3000, $reg->value);
 
-        // Verify item reward was placed directly in game storage
-        $storageItem = DB::connection('ragnarok')
-            ->table('storage')
-            ->where('account_id', 2000001)
-            ->where('nameid', 607)
+        // Item rewards are delivered to the player's escrow inbox (claimable to storage or a character)
+        $inboxItem = \App\Models\PlayerInboxItem::where('account_id', 2000001)
+            ->where('source_type', 'donation')
+            ->where('item_id', 607)
             ->first();
 
-        $this->assertNotNull($storageItem);
-        $this->assertEquals(15, $storageItem->amount);
-        $this->assertEquals(1, $storageItem->identify);
+        $this->assertNotNull($inboxItem);
+        $this->assertEquals(15, $inboxItem->quantity);
+        $this->assertEquals('unclaimed', $inboxItem->status);
     }
 
     public function test_paypal_ipn_is_idempotent(): void
@@ -290,12 +291,9 @@ class DonationTest extends TestCase
         $this->assertEquals(3000, $points);
 
         // Assert items were NOT duplicated
-        $itemRows = DB::connection('ragnarok')
-            ->table('storage')
-            ->where('account_id', 2000001)
-            ->where('nameid', 607)
-            ->count();
-        $this->assertEquals(1, $itemRows);
+        $this->assertEquals(1, \App\Models\PlayerInboxItem::where('account_id', 2000001)
+            ->where('source_type', 'donation')
+            ->where('item_id', 607)->count());
     }
 
     public function test_admin_manual_approval_delivers_points_and_items(): void
@@ -329,13 +327,11 @@ class DonationTest extends TestCase
             ->value('value');
         $this->assertEquals(3000, $points);
 
-        $items = DB::connection('ragnarok')
-            ->table('storage')
-            ->where('account_id', 2000001)
-            ->where('nameid', 607)
-            ->first();
+        $items = \App\Models\PlayerInboxItem::where('account_id', 2000001)
+            ->where('source_type', 'donation')
+            ->where('item_id', 607)->first();
         $this->assertNotNull($items);
-        $this->assertEquals(15, $items->amount);
+        $this->assertEquals(15, $items->quantity);
     }
 
     public function test_admin_can_view_donation_packages_and_rewards_customizer(): void
@@ -475,7 +471,7 @@ class DonationTest extends TestCase
         $response->assertRedirect();
         $response->assertSessionHas('success');
 
-        $this->assertStringContainsString('FreynixRO', SiteSetting::get('donation_instructions'));
+        $this->assertStringContainsString((string) config('aether.server_name'), SiteSetting::get('donation_instructions'));
         $this->assertStringContainsString('Kafra', SiteSetting::get('donation_kafra_guide'));
     }
 
@@ -513,6 +509,18 @@ class DonationTest extends TestCase
         $this->actingAs($this->admin)->post(route('admin.donations.status', $donation->id), [
             'status' => 'approved',
         ])->assertRedirect();
+
+        // The reward lands in the escrow inbox; claiming it into storage merges with the existing stack
+        $player = \App\Models\User::where('account_id', 2000001)->firstOrFail();
+        $inboxItem = \App\Models\PlayerInboxItem::where('account_id', 2000001)
+            ->where('source_type', 'donation')
+            ->where('item_id', 607)->firstOrFail();
+        $claim = app(\App\Services\Escrow\EscrowInboxService::class)->claimToStorage($inboxItem, $player);
+        $this->assertTrue($claim['success'], $claim['message']);
+
+        // Claiming again must not deliver a second time
+        $again = app(\App\Services\Escrow\EscrowInboxService::class)->claimToStorage($inboxItem->fresh(), $player);
+        $this->assertFalse($again['success']);
 
         // Verify storage still has only 1 row for item 607, with incremented amount = 25 (10 + 15)
         $storageRows = DB::connection('ragnarok')

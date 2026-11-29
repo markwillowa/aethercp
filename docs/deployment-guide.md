@@ -91,7 +91,7 @@ APP_DEBUG=false
 ---
 
 ## 4. Security Checklist & Admin Access
-- **Record Administrator Credentials**: The final step of the Web Installation Wizard explicitly displays your configured **Admin Username** and **Admin Password** (or reminder of in-game password). If installed via CLI `php artisan aether:install`, the default credentials are `admin` / `Admin1234!`.
+- **Record Administrator Credentials**: AetherCP has no default admin account. The web installer and `php artisan aether:install` ask you for the administrator's username, email and password (at least 8 characters); store them in your password manager. The CLI never prints the password.
 - **Change Default Password**: Change any default or temporary administrator password immediately upon first login at `/admin`.
 - Ensure `APP_DEBUG=false` in production.
 - Keep `DB_DATABASE` (`aether_cp`) separate from the game emulator database.

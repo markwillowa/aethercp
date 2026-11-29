@@ -10,6 +10,9 @@ interface AccountRepositoryInterface
 
     public function findByEmail(string $email): ?object;
 
+    /** Number of game accounts using this email (rAthena allows duplicates, e.g. the default a@a.com). */
+    public function countByEmail(string $email): int;
+
     public function usernameExists(string $username): bool;
 
     public function emailExists(string $email): bool;

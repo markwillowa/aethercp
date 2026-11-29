@@ -107,7 +107,7 @@
                                             ? 'bg-gradient-to-b from-[#D97706] to-[#78350F] text-white font-black'
                                             : 'bg-[#0B152A] border border-white/10 text-slate-300'));
                             @endphp
-                            <div x-show="(guildSearch === '' || '{{ strtolower($g->name . ' ' . $g->leader_name) }}'.includes(guildSearch.toLowerCase())) && (guildFilter === 'all' || guildFilter === '{{ $g->recruitment_status }}')"
+                            <div x-show="(guildSearch === '' || @js(strtolower($g->name . ' ' . $g->leader_name)).includes(guildSearch.toLowerCase())) && (guildFilter === 'all' || guildFilter === '{{ $g->recruitment_status }}')"
                                  class="prereg-subpanel !py-3 !px-3 sm:!px-4 flex items-center justify-between gap-2 sm:gap-3 text-xs hover:border-amber-400/50 transition-all hover:bg-[#08152B]/90">
                                 <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
                                     <span class="w-8 h-8 rounded-lg font-mono font-black flex items-center justify-center shrink-0 {{ $rankBadge }}">{{ $gIdx + 1 }}</span>

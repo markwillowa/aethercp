@@ -108,58 +108,43 @@ class MarketplaceEscrowService
     }
 
     /**
-     * Adjust account Cash Points balance.
+     * Adjust an account's Cash Points atomically.
+     * A debit only succeeds if the balance still covers it at the moment of the write, so parallel
+     * purchases can't spend the same points twice. Throws when the balance is insufficient.
      */
     public function adjustCashPoints(int $accountId, int $delta): int
     {
         $conn = DB::connection('ragnarok');
-        $existing = $conn->table('acc_reg_num')
+        $row = fn () => $conn->table('acc_reg_num')
             ->where('account_id', $accountId)
             ->where('key', '#CASHPOINTS')
-            ->where('index', 0)
-            ->first();
+            ->where('index', 0);
 
-        $current = $existing ? (int) $existing->value : 0;
-        $newTotal = max(0, $current + $delta);
-
-        if ($existing) {
-            $conn->table('acc_reg_num')
-                ->where('account_id', $accountId)
-                ->where('key', '#CASHPOINTS')
-                ->where('index', 0)
-                ->update(['value' => $newTotal]);
-        } else {
-            $conn->table('acc_reg_num')->insert([
-                'account_id' => $accountId,
-                'key' => '#CASHPOINTS',
-                'index' => 0,
-                'value' => $newTotal,
-            ]);
+        if ($delta < 0) {
+            $debited = $row()->where('value', '>=', -$delta)->decrement('value', -$delta);
+            if ($debited !== 1) {
+                throw new \RuntimeException('Insufficient Cash Points.');
+            }
+        } elseif ($delta > 0) {
+            if ($row()->increment('value', $delta) === 0) {
+                $conn->table('acc_reg_num')->insert([
+                    'account_id' => $accountId,
+                    'key' => '#CASHPOINTS',
+                    'index' => 0,
+                    'value' => $delta,
+                ]);
+            }
         }
 
-        // Sync with global_acc_reg_num if exists
+        $newTotal = (int) $row()->value('value');
+
+        // Keep global_acc_reg_num in step when the emulator uses it
         try {
             if ($conn->getSchemaBuilder()->hasTable('global_acc_reg_num')) {
-                $hasGlobal = $conn->table('global_acc_reg_num')
-                    ->where('account_id', $accountId)
-                    ->where('key', '#CASHPOINTS')
-                    ->where('index', 0)
-                    ->exists();
-
-                if ($hasGlobal) {
-                    $conn->table('global_acc_reg_num')
-                        ->where('account_id', $accountId)
-                        ->where('key', '#CASHPOINTS')
-                        ->where('index', 0)
-                        ->update(['value' => $newTotal]);
-                } else {
-                    $conn->table('global_acc_reg_num')->insert([
-                        'account_id' => $accountId,
-                        'key' => '#CASHPOINTS',
-                        'index' => 0,
-                        'value' => $newTotal,
-                    ]);
-                }
+                $conn->table('global_acc_reg_num')->updateOrInsert(
+                    ['account_id' => $accountId, 'key' => '#CASHPOINTS', 'index' => 0],
+                    ['value' => $newTotal]
+                );
             }
         } catch (\Throwable $e) {}
 
@@ -373,22 +358,27 @@ class MarketplaceEscrowService
             throw new \RuntimeException('Your character must be logged out of the game before withdrawing items.');
         }
 
-        $item = MarketplaceItem::where('id', $marketplaceItemId)
-            ->where('user_id', $user->id)
-            ->lockForUpdate()
-            ->first();
-
-        if (!$item) {
-            throw new \RuntimeException('Marketplace item not found.');
-        }
-
-        if ($item->status !== 'in_custody') {
-            throw new \RuntimeException('Only items currently in your custody inventory (not actively listed) can be withdrawn.');
-        }
-
         $conn = DB::connection('ragnarok');
 
-        return DB::transaction(function () use ($conn, $item) {
+        return DB::transaction(fn () => $conn->transaction(function () use ($conn, $user, $marketplaceItemId) {
+            $item = MarketplaceItem::where('id', $marketplaceItemId)
+                ->where('user_id', $user->id)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$item) {
+                throw new \RuntimeException('Marketplace item not found.');
+            }
+
+            // Claim the item first: only one of several parallel requests can move it out of custody
+            $claimed = MarketplaceItem::where('id', $item->id)
+                ->where('status', 'in_custody')
+                ->update(['status' => 'withdrawn', 'withdrawn_at' => now()]);
+
+            if ($claimed !== 1) {
+                throw new \RuntimeException('Only items currently in your custody inventory (not actively listed) can be withdrawn.');
+            }
+
             // Check if stackable merge is possible
             $canStack = ($item->refine == 0 && $item->card0 == 0 && $item->card1 == 0 && $item->card2 == 0 && $item->card3 == 0);
             $merged = false;
@@ -426,13 +416,8 @@ class MarketplaceEscrowService
                 ]);
             }
 
-            $item->update([
-                'status' => 'withdrawn',
-                'withdrawn_at' => now(),
-            ]);
-
             return true;
-        });
+        }));
     }
 
     /**
@@ -440,35 +425,44 @@ class MarketplaceEscrowService
      */
     public function adminForceWithdrawToStorage(int $marketplaceItemId): bool
     {
-        $item = MarketplaceItem::where('id', $marketplaceItemId)
-            ->lockForUpdate()
-            ->first();
-
-        if (!$item) {
-            throw new \RuntimeException('Marketplace custody item not found.');
-        }
-
-        if ($item->status === 'withdrawn') {
-            throw new \RuntimeException('This item has already been returned to player storage.');
-        }
-
-        if ($item->status === 'sold') {
-            throw new \RuntimeException('Cannot return an item that was already purchased and fulfilled.');
-        }
-
-        // If the item is actively listed, cancel the listing first
-        if ($item->status === 'listed') {
-            MarketplaceListing::where('marketplace_item_id', $item->id)
-                ->where('status', 'active')
-                ->update([
-                    'status' => 'cancelled',
-                    'cancelled_at' => now(),
-                ]);
-        }
-
         $conn = DB::connection('ragnarok');
 
-        return DB::transaction(function () use ($conn, $item) {
+        return DB::transaction(fn () => $conn->transaction(function () use ($conn, $marketplaceItemId) {
+            $item = MarketplaceItem::where('id', $marketplaceItemId)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$item) {
+                throw new \RuntimeException('Marketplace custody item not found.');
+            }
+
+            if ($item->status === 'withdrawn') {
+                throw new \RuntimeException('This item has already been returned to player storage.');
+            }
+
+            if ($item->status === 'sold') {
+                throw new \RuntimeException('Cannot return an item that was already purchased and fulfilled.');
+            }
+
+            $previousStatus = $item->status;
+            $claimed = MarketplaceItem::where('id', $item->id)
+                ->whereIn('status', ['in_custody', 'listed'])
+                ->update(['status' => 'withdrawn', 'withdrawn_at' => now()]);
+
+            if ($claimed !== 1) {
+                throw new \RuntimeException('This item was changed by another request. Refresh and try again.');
+            }
+
+            // If the item was actively listed, cancel that listing
+            if ($previousStatus === 'listed') {
+                MarketplaceListing::where('item_id', $item->id)
+                    ->where('status', 'active')
+                    ->update([
+                        'status' => 'cancelled',
+                        'cancelled_at' => now(),
+                    ]);
+            }
+
             $canStack = ($item->refine == 0 && $item->card0 == 0 && $item->card1 == 0 && $item->card2 == 0 && $item->card3 == 0);
             $merged = false;
 
@@ -505,13 +499,8 @@ class MarketplaceEscrowService
                 ]);
             }
 
-            $item->update([
-                'status' => 'withdrawn',
-                'withdrawn_at' => now(),
-            ]);
-
             return true;
-        });
+        }));
     }
 
     /**
@@ -677,7 +666,7 @@ class MarketplaceEscrowService
 
         $conn = DB::connection('ragnarok');
 
-        return DB::transaction(function () use ($conn, $buyer, $buyerChar, $listingId, $quantity, $settings) {
+        return DB::transaction(fn () => $conn->transaction(function () use ($conn, $buyer, $buyerChar, $listingId, $quantity, $settings) {
             $listing = MarketplaceListing::where('id', $listingId)
                 ->lockForUpdate()
                 ->first();
@@ -699,32 +688,40 @@ class MarketplaceEscrowService
             $taxAmount = (int) round(($grossAmount * $taxPercent) / 100);
             $netProceeds = max(0, $grossAmount - $taxAmount);
 
+            // Claim the stock atomically so parallel purchases can't oversell the listing
+            $reserved = MarketplaceListing::where('id', $listing->id)
+                ->where('status', 'active')
+                ->where('remaining_quantity', '>=', $quantity)
+                ->decrement('remaining_quantity', $quantity);
+            if ($reserved !== 1) {
+                throw new \RuntimeException('This listing was just updated by another buyer. Please refresh and try again.');
+            }
+
             // 1. Process payment deduction and credit
             if ($listing->currency_type === 'zeny') {
-                $buyerZeny = $this->getCharacterZeny($buyerChar->char_id);
-                if ($buyerZeny < $grossAmount) {
+                // Deduct Zeny only if the balance still covers it at the moment of the write
+                $paid = $conn->table('char')
+                    ->where('char_id', $buyerChar->char_id)
+                    ->where('zeny', '>=', $grossAmount)
+                    ->decrement('zeny', $grossAmount);
+                if ($paid !== 1) {
                     throw new \RuntimeException('Insufficient Zeny. You need ' . number_format($grossAmount) . ' Zeny.');
                 }
-
-                // Deduct Zeny from buyer char
-                $conn->table('char')
-                    ->where('char_id', $buyerChar->char_id)
-                    ->decrement('zeny', $grossAmount);
 
                 // Credit Net Zeny to seller char (capped at MAX_ZENY: 2,147,483,647)
                 $conn->table('char')
                     ->where('char_id', $listing->seller_char_id)
                     ->update([
-                        'zeny' => DB::raw("LEAST(zeny + {$netProceeds}, 2147483647)")
+                        // Capped at MAX_ZENY; CASE works on MySQL/MariaDB and SQLite alike
+                        'zeny' => DB::raw('CASE WHEN zeny + ' . (int) $netProceeds . ' > 2147483647 THEN 2147483647 ELSE zeny + ' . (int) $netProceeds . ' END')
                     ]);
             } else {
-                $buyerPoints = $this->getAccountCashPoints($buyer->account_id);
-                if ($buyerPoints < $grossAmount) {
+                // Deduct Cash Points (atomic; throws if the balance no longer covers it)
+                try {
+                    $this->adjustCashPoints($buyer->account_id, -$grossAmount);
+                } catch (\RuntimeException $e) {
                     throw new \RuntimeException('Insufficient Cash Points. You need ' . number_format($grossAmount) . ' Cash Points.');
                 }
-
-                // Deduct Cash Points from buyer account
-                $this->adjustCashPoints($buyer->account_id, -$grossAmount);
 
                 // Credit Net Cash Points to seller account
                 $this->adjustCashPoints($listing->seller_account_id, $netProceeds);
@@ -757,15 +754,20 @@ class MarketplaceEscrowService
                 ]
             );
 
-            // 3. Update listing and item state
+            // 3. Update listing and item state. The custody item shrinks by what was sold, so a later
+            //    cancel/expiry/withdraw only returns the unsold remainder (previously the full stack came back).
+            $item = MarketplaceItem::where('id', $item->id)->lockForUpdate()->first();
+            $item->amount = max(0, (int) $item->amount - $quantity);
+
             $newRemaining = $listing->remaining_quantity - $quantity;
             $listing->remaining_quantity = $newRemaining;
             if ($newRemaining <= 0) {
                 $listing->status = 'sold';
                 $listing->sold_at = now();
-                $item->status = 'sold';
-                $item->save();
+                // Anything that was in custody but not part of this listing goes back to the seller
+                $item->status = $item->amount > 0 ? 'in_custody' : 'sold';
             }
+            $item->save();
             $listing->save();
 
             // 4. Create Transaction Record
@@ -791,7 +793,7 @@ class MarketplaceEscrowService
                 'status' => 'completed',
                 'delivery_status' => 'delivered_to_storage',
             ]);
-        });
+        }));
     }
 
     /**

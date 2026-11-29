@@ -5,45 +5,50 @@ namespace App\Http\Controllers\Install;
 use App\Http\Controllers\Controller;
 use App\Models\SiteSetting;
 use App\Models\User;
+use App\Services\Install\InstallationManager;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use PDO;
 
 class InstallController extends Controller
 {
+    public function __construct(
+        protected InstallationManager $installation
+    ) {}
+
+    /** Every setup endpoint refuses once installed (the middleware does too; this is defence in depth). */
+    protected function refuseIfInstalled(): ?JsonResponse
+    {
+        return $this->installation->isInstalled()
+            ? response()->json(['success' => false, 'message' => 'AetherCP is already installed.'], 403)
+            : null;
+    }
+
+    /** Values written into .env must be single-line. */
+    protected function noLineBreaks(): string
+    {
+        return 'not_regex:/[\r\n]/';
+    }
+
     /**
      * Show the installation wizard.
      */
     public function index(): View
     {
-        // Automatically initialize .env on fresh installation if missing
+        // Fresh install: make sure .env exists and has its own APP_KEY
         $envPath = base_path('.env');
-        if (!File::exists($envPath)) {
-            $examplePath = base_path('.env.example');
-            if (File::exists($examplePath)) {
-                File::copy($examplePath, $envPath);
-            } else {
-                File::put($envPath, "APP_NAME=\"AetherCP\"\nAPP_ENV=production\nAPP_DEBUG=false\nSESSION_DRIVER=file\nCACHE_STORE=file\n");
-            }
-            try {
-                $randomKey = 'base64:' . base64_encode(random_bytes(32));
-                $envContent = File::get($envPath);
-                if (preg_match('/^APP_KEY=[^\r\n]*/m', $envContent)) {
-                    $envContent = preg_replace('/^APP_KEY=[^\r\n]*/m', 'APP_KEY=' . $randomKey, $envContent);
-                } else {
-                    $envContent .= "\nAPP_KEY=" . $randomKey . "\n";
-                }
-                File::put($envPath, $envContent);
-                config(['app.key' => $randomKey]);
-            } catch (\Throwable $e) {
-                // Continue with runtime fallback
-            }
+        if (!File::exists($envPath) && File::exists(base_path('.env.example'))) {
+            File::copy(base_path('.env.example'), $envPath);
+        }
+        try {
+            $this->installation->ensureAppKey($envPath);
+        } catch (\Throwable $e) {
+            // .env not writable yet; the requirements check reports it
         }
 
         $requirements = $this->getSystemRequirements();
@@ -102,12 +107,16 @@ class InstallController extends Controller
      */
     public function testDatabase(Request $request): JsonResponse
     {
+        if ($refused = $this->refuseIfInstalled()) {
+            return $refused;
+        }
+
         $validated = $request->validate([
             'db_host' => 'required|string',
             'db_port' => 'required|numeric',
             'db_database' => 'required|string',
             'db_username' => 'required|string',
-            'db_password' => 'nullable|string',
+            'db_password' => ['nullable', 'string', $this->noLineBreaks()],
         ]);
 
         try {
@@ -157,12 +166,16 @@ class InstallController extends Controller
      */
     public function testGameDatabase(Request $request): JsonResponse
     {
+        if ($refused = $this->refuseIfInstalled()) {
+            return $refused;
+        }
+
         $validated = $request->validate([
             'ro_db_host' => 'required|string',
             'ro_db_port' => 'required|numeric',
             'ro_db_database' => 'required|string',
             'ro_db_username' => 'required|string',
-            'ro_db_password' => 'nullable|string',
+            'ro_db_password' => ['nullable', 'string', $this->noLineBreaks()],
             'ro_emulator' => 'required|in:rathena,hercules',
         ]);
 
@@ -226,20 +239,24 @@ class InstallController extends Controller
      */
     public function setupEnvironment(Request $request): JsonResponse
     {
+        if ($refused = $this->refuseIfInstalled()) {
+            return $refused;
+        }
+
         $validated = $request->validate([
-            'app_name' => 'required|string|min:2|max:50',
+            'app_name' => ['required', 'string', 'min:2', 'max:50', $this->noLineBreaks()],
             'app_url' => 'required|string|url',
-            'server_name' => 'required|string|min:2|max:50',
+            'server_name' => ['required', 'string', 'min:2', 'max:50', $this->noLineBreaks()],
             'db_host' => 'required|string',
             'db_port' => 'required|integer|between:1,65535',
             'db_database' => 'required|string|min:1',
             'db_username' => 'required|string|min:1',
-            'db_password' => 'nullable|string',
+            'db_password' => ['nullable', 'string', $this->noLineBreaks()],
             'ro_db_host' => 'required|string',
             'ro_db_port' => 'required|integer|between:1,65535',
             'ro_db_database' => 'required|string|min:1',
             'ro_db_username' => 'required|string|min:1',
-            'ro_db_password' => 'nullable|string',
+            'ro_db_password' => ['nullable', 'string', $this->noLineBreaks()],
             'ro_emulator' => 'required|in:rathena,hercules',
             'ro_renewal' => 'required|boolean',
             'ro_password_hash' => 'required|in:plain,md5,sha256,bcrypt',
@@ -284,36 +301,6 @@ class InstallController extends Controller
             ], 422);
         }
 
-        // Pre-validate Web DB connectivity
-        try {
-            new PDO(
-                "mysql:host={$validated['db_host']};port={$validated['db_port']};dbname={$validated['db_database']}",
-                $validated['db_username'],
-                $validated['db_password'] ?? '',
-                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
-            );
-        } catch (\Throwable $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Web database connection check failed: ' . $e->getMessage() . '. Unable to proceed.',
-            ], 422);
-        }
-
-        // Pre-validate Ragnarok Game DB connectivity
-        try {
-            new PDO(
-                "mysql:host={$validated['ro_db_host']};port={$validated['ro_db_port']};dbname={$validated['ro_db_database']}",
-                $validated['ro_db_username'],
-                $validated['ro_db_password'] ?? '',
-                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
-            );
-        } catch (\Throwable $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Ragnarok game database connection check failed: ' . $e->getMessage() . '. Unable to proceed.',
-            ], 422);
-        }
-
         try {
             // 1. Update .env file
             $envPath = base_path('.env');
@@ -326,20 +313,20 @@ class InstallController extends Controller
             }
 
             $envUpdates = [
-                'APP_NAME' => '"' . $validated['app_name'] . '"',
+                'APP_NAME' => $validated['app_name'],
                 'APP_URL' => $validated['app_url'],
                 'DB_CONNECTION' => 'mysql',
                 'DB_HOST' => $validated['db_host'],
                 'DB_PORT' => $validated['db_port'],
                 'DB_DATABASE' => $validated['db_database'],
                 'DB_USERNAME' => $validated['db_username'],
-                'DB_PASSWORD' => '"' . ($validated['db_password'] ?? '') . '"',
+                'DB_PASSWORD' => $validated['db_password'] ?? '',
                 'RO_DB_HOST' => $validated['ro_db_host'],
                 'RO_DB_PORT' => $validated['ro_db_port'],
                 'RO_DB_DATABASE' => $validated['ro_db_database'],
                 'RO_DB_USERNAME' => $validated['ro_db_username'],
-                'RO_DB_PASSWORD' => '"' . ($validated['ro_db_password'] ?? '') . '"',
-                'RO_SERVER_NAME' => '"' . $validated['server_name'] . '"',
+                'RO_DB_PASSWORD' => $validated['ro_db_password'] ?? '',
+                'RO_SERVER_NAME' => $validated['server_name'],
                 'RO_EMULATOR' => $validated['ro_emulator'],
                 'RO_RENEWAL' => $validated['ro_renewal'] ? 'true' : 'false',
                 'RO_PASSWORD_HASH' => $validated['ro_password_hash'],
@@ -349,13 +336,13 @@ class InstallController extends Controller
                 'RO_CHAR_PORT' => $validated['ro_char_port'] ?? 6121,
                 'RO_MAP_IP' => $validated['ro_map_ip'] ?? '127.0.0.1',
                 'RO_MAP_PORT' => $validated['ro_map_port'] ?? 5121,
-                'RO_RATE_BASE' => '"' . ($validated['ro_rate_base'] ?? '1000x') . '"',
-                'RO_RATE_JOB' => '"' . ($validated['ro_rate_job'] ?? '1000x') . '"',
-                'RO_RATE_DROP' => '"' . ($validated['ro_rate_drop'] ?? '100x') . '"',
+                'RO_RATE_BASE' => $validated['ro_rate_base'] ?? '1000x',
+                'RO_RATE_JOB' => $validated['ro_rate_job'] ?? '1000x',
+                'RO_RATE_DROP' => $validated['ro_rate_drop'] ?? '100x',
                 'RO_MAX_BASE_LEVEL' => $validated['ro_max_level'] ?? 260,
             ];
 
-            $this->updateEnvFile($envPath, $envUpdates);
+            $this->installation->writeEnv($envPath, $envUpdates);
 
             // 2. Clear config caches so runtime uses the new credentials
             Artisan::call('config:clear');
@@ -377,10 +364,8 @@ class InstallController extends Controller
             DB::purge('mysql');
             DB::purge('ragnarok');
 
-            // 3. Generate APP_KEY if empty
-            if (empty(config('app.key'))) {
-                Artisan::call('key:generate', ['--force' => true]);
-            }
+            // 3. Make sure .env has its own APP_KEY
+            $this->installation->ensureAppKey($envPath);
 
             // 4. Run database migrations for AetherCP tables
             Artisan::call('migrate', ['--database' => 'mysql', '--force' => true]);
@@ -400,11 +385,10 @@ class InstallController extends Controller
             }
 
             // 5. Seed selected configuration and starter data modules
-            $selectedSeeders = $request->input('selected_seeders', ['settings', 'badges', 'attendance', 'donations', 'news', 'downloads']);
-            if (!is_array($selectedSeeders)) {
-                $selectedSeeders = ['settings', 'badges', 'attendance', 'donations', 'news', 'downloads'];
-            }
-            if (class_exists(\Database\Seeders\AetherDatabaseSeeder::class)) {
+            $selectedSeeders = $this->installation->filterSeedModules(
+                $request->input('selected_seeders', InstallationManager::SEEDABLE_MODULES)
+            );
+            if (!empty($selectedSeeders) && class_exists(\Database\Seeders\AetherDatabaseSeeder::class)) {
                 $seeder = new \Database\Seeders\AetherDatabaseSeeder();
                 $seeder->run($selectedSeeders);
             }
@@ -424,10 +408,13 @@ class InstallController extends Controller
                 SiteSetting::set('max_base_level', (string) $validated['ro_max_level']);
             }
 
+            $storageWarning = $this->installation->linkStorage();
+
             return response()->json([
                 'success' => true,
                 'message' => 'Environment configured, web database tables migrated, and selected seeders populated successfully!',
                 'migration_log' => $migrateOutput,
+                'warning' => $storageWarning,
             ]);
         } catch (\Throwable $e) {
             return response()->json([
@@ -521,17 +508,17 @@ class InstallController extends Controller
             'donations' => ['donation_packages'],
             'news' => ['news'],
             'downloads' => ['downloads'],
-            'admin' => ['users'],
         ];
 
-        $allowedTables = ['users']; // always keep users table template
+        // No users are ever exported: the administrator is created in the final installer step
+        $allowedTables = [];
         foreach ($modules as $mod) {
             $mod = trim(strtolower($mod));
             if (isset($moduleTableMap[$mod])) {
                 $allowedTables = array_merge($allowedTables, $moduleTableMap[$mod]);
             }
         }
-        $allowedTables = array_unique($allowedTables);
+        $allowedTables = array_unique($allowedTables ?? []);
 
         $header = "-- =====================================================================\n"
                 . "-- AetherCP Filtered Starter Seeders Export\n"
@@ -562,20 +549,24 @@ class InstallController extends Controller
      */
     public function verifyManualSql(Request $request): JsonResponse
     {
+        if ($refused = $this->refuseIfInstalled()) {
+            return $refused;
+        }
+
         $validated = $request->validate([
-            'app_name' => 'required|string|min:2|max:50',
+            'app_name' => ['required', 'string', 'min:2', 'max:50', $this->noLineBreaks()],
             'app_url' => 'required|string|url',
-            'server_name' => 'required|string|min:2|max:50',
+            'server_name' => ['required', 'string', 'min:2', 'max:50', $this->noLineBreaks()],
             'db_host' => 'required|string',
             'db_port' => 'required|integer|between:1,65535',
             'db_database' => 'required|string|min:1',
             'db_username' => 'required|string|min:1',
-            'db_password' => 'nullable|string',
+            'db_password' => ['nullable', 'string', $this->noLineBreaks()],
             'ro_db_host' => 'required|string',
             'ro_db_port' => 'required|integer|between:1,65535',
             'ro_db_database' => 'required|string|min:1',
             'ro_db_username' => 'required|string|min:1',
-            'ro_db_password' => 'nullable|string',
+            'ro_db_password' => ['nullable', 'string', $this->noLineBreaks()],
             'ro_emulator' => 'required|in:rathena,hercules',
             'ro_renewal' => 'required|boolean',
             'ro_password_hash' => 'required|in:plain,md5,sha256,bcrypt',
@@ -633,20 +624,20 @@ class InstallController extends Controller
             }
 
             $envUpdates = [
-                'APP_NAME' => '"' . $validated['app_name'] . '"',
+                'APP_NAME' => $validated['app_name'],
                 'APP_URL' => $validated['app_url'],
                 'DB_CONNECTION' => 'mysql',
                 'DB_HOST' => $validated['db_host'],
                 'DB_PORT' => $validated['db_port'],
                 'DB_DATABASE' => $validated['db_database'],
                 'DB_USERNAME' => $validated['db_username'],
-                'DB_PASSWORD' => '"' . ($validated['db_password'] ?? '') . '"',
+                'DB_PASSWORD' => $validated['db_password'] ?? '',
                 'RO_DB_HOST' => $validated['ro_db_host'],
                 'RO_DB_PORT' => $validated['ro_db_port'],
                 'RO_DB_DATABASE' => $validated['ro_db_database'],
                 'RO_DB_USERNAME' => $validated['ro_db_username'],
-                'RO_DB_PASSWORD' => '"' . ($validated['ro_db_password'] ?? '') . '"',
-                'RO_SERVER_NAME' => '"' . $validated['server_name'] . '"',
+                'RO_DB_PASSWORD' => $validated['ro_db_password'] ?? '',
+                'RO_SERVER_NAME' => $validated['server_name'],
                 'RO_EMULATOR' => $validated['ro_emulator'],
                 'RO_RENEWAL' => $validated['ro_renewal'] ? 'true' : 'false',
                 'RO_PASSWORD_HASH' => $validated['ro_password_hash'],
@@ -656,13 +647,13 @@ class InstallController extends Controller
                 'RO_CHAR_PORT' => $validated['ro_char_port'] ?? 6121,
                 'RO_MAP_IP' => $validated['ro_map_ip'] ?? '127.0.0.1',
                 'RO_MAP_PORT' => $validated['ro_map_port'] ?? 5121,
-                'RO_RATE_BASE' => '"' . ($validated['ro_rate_base'] ?? '1000x') . '"',
-                'RO_RATE_JOB' => '"' . ($validated['ro_rate_job'] ?? '1000x') . '"',
-                'RO_RATE_DROP' => '"' . ($validated['ro_rate_drop'] ?? '100x') . '"',
+                'RO_RATE_BASE' => $validated['ro_rate_base'] ?? '1000x',
+                'RO_RATE_JOB' => $validated['ro_rate_job'] ?? '1000x',
+                'RO_RATE_DROP' => $validated['ro_rate_drop'] ?? '100x',
                 'RO_MAX_BASE_LEVEL' => $validated['ro_max_level'] ?? 260,
             ];
 
-            $this->updateEnvFile($envPath, $envUpdates);
+            $this->installation->writeEnv($envPath, $envUpdates);
 
             // 2. Set DB config dynamically
             config([
@@ -742,27 +733,26 @@ class InstallController extends Controller
      */
     public function setupAdmin(Request $request): JsonResponse
     {
+        if ($refused = $this->refuseIfInstalled()) {
+            return $refused;
+        }
+
         $validated = $request->validate([
             'admin_type' => 'required|in:designate_game_account,create_new_account',
-            'username' => 'required|string|min:2|max:50',
+            'username' => 'required|string|min:2|max:50|regex:/^[A-Za-z0-9_.-]+$/',
             'email' => 'required|email|max:100',
-            'password' => 'nullable|string',
+            'password' => ['nullable', 'string', 'min:' . InstallationManager::MIN_ADMIN_PASSWORD, 'max:72', $this->noLineBreaks()],
         ]);
-
-        if ($validated['admin_type'] === 'create_new_account') {
-            if (empty($validated['password']) || strlen($validated['password']) < 6) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'A password of at least 6 characters is required when creating a new administrator account.',
-                ], 422);
-            }
-        }
 
         try {
             $username = $validated['username'];
 
             if ($validated['admin_type'] === 'designate_game_account') {
-                // Elevate game account in rAthena/Hercules `login` table
+                if (User::where('role', 'admin')->exists()) {
+                    return response()->json(['success' => false, 'message' => 'An administrator already exists.'], 422);
+                }
+
+                // Promote an existing rAthena/Hercules game account
                 $gameAccount = DB::connection('ragnarok')
                     ->table('login')
                     ->where('userid', $username)
@@ -775,62 +765,45 @@ class InstallController extends Controller
                     ], 422);
                 }
 
-                // Update group_id = 99 for admin rights
                 DB::connection('ragnarok')
                     ->table('login')
                     ->where('account_id', $gameAccount->account_id)
                     ->update(['group_id' => 99]);
 
-                // Sync with local User table
                 $user = User::updateOrCreate(
                     ['account_id' => $gameAccount->account_id],
                     [
                         'username' => $gameAccount->userid,
                         'name' => $gameAccount->userid,
-                        'email' => $gameAccount->email ?? ($gameAccount->userid . '@local.server'),
+                        'email' => $gameAccount->email ?: $validated['email'],
                         'role' => 'admin',
+                        'is_active' => true,
                     ]
                 );
             } else {
-                // Create dedicated web user record
                 if (empty($validated['password'])) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'A password is required when creating a new admin account.',
+                        'message' => 'A password of at least ' . InstallationManager::MIN_ADMIN_PASSWORD . ' characters is required when creating a new administrator account.',
                     ], 422);
                 }
 
-                $user = User::updateOrCreate(
-                    ['username' => $username],
-                    [
-                        'name' => $username,
-                        'email' => $validated['email'] ?? ($username . '@aethercp.local'),
-                        'password' => Hash::make($validated['password']),
-                        'role' => 'admin',
-                    ]
-                );
-                $user->plain_password = $validated['password'];
-                $user->syncToRagnarokLogin();
+                $user = $this->installation->createAdmin($username, $validated['email'], $validated['password']);
             }
 
-            // 6. Write installation lock file
-            $lockData = [
-                'installed_at' => now()->toIso8601String(),
-                'version' => config('aether.version', '1.0.0'),
-                'admin_account' => $username,
-            ];
-            File::put(storage_path('installed'), json_encode($lockData, JSON_PRETTY_PRINT));
-            SiteSetting::set('installed', 'true');
+            // Close the installer: lock file plus database flag
+            $this->installation->markInstalled($user->username);
 
-            // Clear view and optimize caches
             Artisan::call('view:clear');
             Artisan::call('optimize:clear');
 
             return response()->json([
                 'success' => true,
-                'message' => "Administrator account '{$username}' configured successfully! AetherCP installation complete.",
+                'message' => "Administrator account '{$user->username}' configured successfully! AetherCP installation complete.",
                 'redirect' => route('home'),
             ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json(['success' => false, 'message' => collect($e->errors())->flatten()->first()], 422);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,
@@ -905,43 +878,4 @@ class InstallController extends Controller
             'all_pass' => ($phpPass && $allExtensionsPass && $allPathsPass),
         ];
     }
-
-    /**
-     * Helper to update key-value pairs in a .env file safely without duplicates.
-     */
-    protected function updateEnvFile(string $filePath, array $values): void
-    {
-        $content = File::get($filePath);
-
-        foreach ($values as $key => $value) {
-            $pattern = "/^{$key}=[^\r\n]*/m";
-            if (preg_match($pattern, $content)) {
-                $content = preg_replace($pattern, "{$key}={$value}", $content);
-            } else {
-                $content .= "\n{$key}={$value}";
-            }
-        }
-
-        // Clean up any duplicate keys
-        $lines = explode("\n", str_replace("\r\n", "\n", $content));
-        $seenKeys = [];
-        $cleanedLines = [];
-        // Walk backwards so the latest assignment of any key is preserved
-        for ($i = count($lines) - 1; $i >= 0; $i--) {
-            $line = $lines[$i];
-            if (preg_match('/^\s*([A-Za-z0-9_]+)\s*=/', $line, $matches)) {
-                $k = $matches[1];
-                if (isset($seenKeys[$k])) {
-                    continue; // skip duplicate older definition
-                }
-                $seenKeys[$k] = true;
-            }
-            $cleanedLines[] = $line;
-        }
-        $cleanedLines = array_reverse($cleanedLines);
-        $content = implode("\n", $cleanedLines);
-
-        File::put($filePath, $content);
-    }
 }
-

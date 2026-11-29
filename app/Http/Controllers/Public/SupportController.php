@@ -199,8 +199,11 @@ class SupportController extends Controller
             ->where('user_id', $user->id)
             ->firstOrFail();
 
+        // Players only get files on messages they can see: attachments on internal staff notes stay private
         $attachment = SupportTicketAttachment::where('ticket_id', $ticket->id)
             ->where('id', $attachmentId)
+            ->where(fn ($q) => $q->whereNull('message_id')
+                ->orWhereHas('message', fn ($m) => $m->where('is_internal', false)))
             ->firstOrFail();
 
         if (!Storage::disk('local')->exists($attachment->storage_path)) {

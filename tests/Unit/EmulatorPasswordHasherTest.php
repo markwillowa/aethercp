@@ -10,7 +10,7 @@ class EmulatorPasswordHasherTest extends TestCase
     public function test_md5_hashing_and_verification(): void
     {
         $hasher = new EmulatorPasswordHasher('md5');
-        $rawPass = 'Maki0913$';
+        $rawPass = 'Sample-Hash-Pass9!';
         $hashed = $hasher->hash($rawPass);
 
         $this->assertSame(32, strlen($hashed));

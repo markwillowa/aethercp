@@ -102,6 +102,13 @@ return [
     | and can be excluded from public rankings and player lists for privacy.
     */
     'gm_level_threshold' => env('RO_GM_LEVEL_THRESHOLD', 1),
+
+    /*
+    | Game accounts with group_id >= this value get the web admin role when they log in.
+    | Kept separate from gm_level_threshold (rankings privacy) and defaults to rAthena's
+    | admin group: lower groups (VIP, Super Player, Support, Event) must not reach /admin.
+    */
+    'admin_group_threshold' => (int) env('RO_ADMIN_GROUP_THRESHOLD', 99),
     'hide_gm_from_rankings' => true,
     'hide_gm_from_online' => true,
 ];

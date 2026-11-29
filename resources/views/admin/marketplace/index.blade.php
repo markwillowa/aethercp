@@ -3,7 +3,7 @@
 @section('title', 'Player Marketplace Administration')
 
 @section('admin_content')
-<div class="space-y-6" x-data="{ adminTab: '{{ request('tab', 'listings') }}' }">
+<div class="space-y-6" x-data="{ adminTab: @js((string) request('tab', 'listings')) }">
 
     <!-- Header & Action Row -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-slate-900/80 border border-slate-800 shadow-xl backdrop-blur">

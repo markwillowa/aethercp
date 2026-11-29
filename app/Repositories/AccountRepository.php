@@ -49,6 +49,14 @@ class AccountRepository implements AccountRepositoryInterface
             ->first();
     }
 
+    public function countByEmail(string $email): int
+    {
+        return DB::connection('ragnarok')
+            ->table($this->getTable())
+            ->where('email', $email)
+            ->count();
+    }
+
     public function usernameExists(string $username): bool
     {
         return $this->findByUsername($username) !== null;

@@ -82,7 +82,21 @@ class EscrowInboxService
         try {
             $conn = DB::connection('ragnarok');
 
-            return DB::transaction(function () use ($conn, $item, $user) {
+            return DB::transaction(fn () => $conn->transaction(function () use ($conn, $item, $user) {
+                // Claim first: only one of several parallel requests can move this item out of the inbox.
+                $claimed = PlayerInboxItem::where('id', $item->id)
+                    ->where('account_id', $user->account_id)
+                    ->where('status', 'unclaimed')
+                    ->update([
+                        'status' => 'claimed',
+                        'claimed_to' => 'storage',
+                        'claimed_character_id' => null,
+                        'claimed_at' => now(),
+                    ]);
+                if ($claimed !== 1) {
+                    throw new \DomainException('This item has already been transferred into the game.');
+                }
+
                 // Check current storage capacity
                 $currentSlots = $conn->table('storage')->where('account_id', $user->account_id)->count();
 
@@ -114,10 +128,7 @@ class EscrowInboxService
 
                 if (!$merged) {
                     if ($currentSlots >= self::MAX_STORAGE_SLOTS) {
-                        return [
-                            'success' => false,
-                            'message' => "Your in-game Kafra Storage is currently full ({$currentSlots}/" . self::MAX_STORAGE_SLOTS . " slots). Please free up space before claiming.",
-                        ];
+                        throw new \DomainException("Your in-game Kafra Storage is currently full ({$currentSlots}/" . self::MAX_STORAGE_SLOTS . " slots). Please free up space before claiming.");
                     }
 
                     $conn->table('storage')->insert([
@@ -137,13 +148,6 @@ class EscrowInboxService
                     ]);
                 }
 
-                $item->update([
-                    'status' => 'claimed',
-                    'claimed_to' => 'storage',
-                    'claimed_character_id' => null,
-                    'claimed_at' => now(),
-                ]);
-
                 ActivityLog::log(
                     'escrow.claim_storage',
                     "Transferred Escrow Item #{$item->id} ({$item->formatted_title}) to Kafra Storage.",
@@ -154,7 +158,9 @@ class EscrowInboxService
                     'success' => true,
                     'message' => "Successfully transferred {$item->formatted_title} to your in-game Kafra Storage!",
                 ];
-            });
+            }));
+        } catch (\DomainException $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
         } catch (\Throwable $e) {
             Log::error("Failed transferring escrow item #{$item->id} to storage: " . $e->getMessage(), [
                 'item_id' => $item->id,
@@ -218,26 +224,34 @@ class EscrowInboxService
         }
 
         try {
-            return DB::transaction(function () use ($conn, $item, $user, $char, $charId) {
-                if ($item->reward_type === 'zeny') {
-                    $maxZeny = 2147483647;
-                    $currentZeny = (int) $char->zeny;
-                    $addZeny = (int) $item->zeny_amount;
-                    if ($currentZeny + $addZeny > $maxZeny) {
-                        return [
-                            'success' => false,
-                            'message' => "Character \"{$char->name}\" would exceed the maximum Zeny limit (" . number_format($maxZeny) . ').',
-                        ];
-                    }
-
-                    $conn->table('char')->where('char_id', $charId)->update(['zeny' => $currentZeny + $addZeny]);
-
-                    $item->update([
+            return DB::transaction(fn () => $conn->transaction(function () use ($conn, $item, $user, $char, $charId) {
+                // Claim first: only one of several parallel requests can move this item out of the inbox.
+                $claimed = PlayerInboxItem::where('id', $item->id)
+                    ->where('account_id', $user->account_id)
+                    ->where('status', 'unclaimed')
+                    ->update([
                         'status' => 'claimed',
                         'claimed_to' => 'inventory',
                         'claimed_character_id' => $charId,
                         'claimed_at' => now(),
                     ]);
+                if ($claimed !== 1) {
+                    throw new \DomainException('This item has already been transferred into the game.');
+                }
+
+                if ($item->reward_type === 'zeny') {
+                    $maxZeny = 2147483647;
+                    $addZeny = (int) $item->zeny_amount;
+
+                    // Atomic, capped credit (no stale read-modify-write)
+                    $credited = $conn->table('char')
+                        ->where('char_id', $charId)
+                        ->where('account_id', $user->account_id)
+                        ->where('zeny', '<=', $maxZeny - $addZeny)
+                        ->increment('zeny', $addZeny);
+                    if ($credited !== 1) {
+                        throw new \DomainException("Character \"{$char->name}\" would exceed the maximum Zeny limit (" . number_format($maxZeny) . ').');
+                    }
 
                     ActivityLog::log(
                         'escrow.claim_character_zeny',
@@ -284,10 +298,7 @@ class EscrowInboxService
 
                 if (!$merged) {
                     if ($currentCount >= self::MAX_INVENTORY_SLOTS) {
-                        return [
-                            'success' => false,
-                            'message' => "Character \"{$char->name}\" inventory is full ({$currentCount}/" . self::MAX_INVENTORY_SLOTS . " slots). Please free up space or transfer to Kafra Storage.",
-                        ];
+                        throw new \DomainException("Character \"{$char->name}\" inventory is full ({$currentCount}/" . self::MAX_INVENTORY_SLOTS . " slots). Please free up space or transfer to Kafra Storage.");
                     }
 
                     $conn->table('inventory')->insert([
@@ -308,13 +319,6 @@ class EscrowInboxService
                     ]);
                 }
 
-                $item->update([
-                    'status' => 'claimed',
-                    'claimed_to' => 'inventory',
-                    'claimed_character_id' => $charId,
-                    'claimed_at' => now(),
-                ]);
-
                 ActivityLog::log(
                     'escrow.claim_character',
                     "Transferred Escrow Item #{$item->id} ({$item->formatted_title}) directly to {$char->name}'s inventory.",
@@ -325,7 +329,9 @@ class EscrowInboxService
                     'success' => true,
                     'message' => "Successfully transferred {$item->formatted_title} directly to {$char->name}'s inventory!",
                 ];
-            });
+            }));
+        } catch (\DomainException $e) {
+            return ['success' => false, 'message' => $e->getMessage()];
         } catch (\Throwable $e) {
             Log::error("Failed transferring escrow item #{$item->id} to character #{$charId}: " . $e->getMessage(), [
                 'item_id' => $item->id,

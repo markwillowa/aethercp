@@ -7,7 +7,18 @@
 
     <title>AetherCP Setup Wizard &bull; Ragnarok Online Control Panel Installation</title>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    {{-- The installer must work on a fresh upload before `npm run build` has produced public/build --}}
+    @if(file_exists(public_path('build/manifest.json')))
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @else
+        <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+        <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+        <script>
+            window.renderAetherIcons = () => window.lucide && window.lucide.createIcons();
+            document.addEventListener('DOMContentLoaded', () => window.renderAetherIcons());
+        </script>
+    @endif
 
     <style>
         :root {
@@ -102,7 +113,7 @@
 
              // Step 5 Data: Admin
              adminType: 'designate_game_account',
-             adminUsername: 'admin',
+             adminUsername: '',
              adminEmail: 'admin@freynix.ro',
              adminPassword: '',
 
@@ -397,8 +408,8 @@
                      return;
                  }
                  if (this.adminType === 'create_new_account') {
-                     if (!this.adminPassword || this.adminPassword.length < 6) {
-                         this.statusError = 'Stage 5 Incomplete: Password is required when creating a standalone administrator (minimum 6 characters).';
+                     if (!this.adminPassword || this.adminPassword.length < 8) {
+                         this.statusError = 'Stage 5 Incomplete: Password is required when creating a standalone administrator (minimum 8 characters).';
                          return;
                      }
                  }
@@ -1000,8 +1011,8 @@
                             <a href="{{ route('install.download-sql', 'ragnarok-seeders') }}"
                                class="p-3 rounded-xl bg-slate-900 border border-slate-800 hover:border-emerald-500/40 text-left flex items-center justify-between group transition-all">
                                 <div>
-                                    <span class="text-xs font-bold text-white group-hover:text-emerald-300 block">3. ragnarok_seeders.sql</span>
-                                    <span class="text-[10px] text-slate-400 block">Game DB: Accounts &amp; chars</span>
+                                    <span class="text-xs font-bold text-white group-hover:text-emerald-300 block">3. ragnarok_seeders.sql <span class="text-amber-400">(optional)</span></span>
+                                    <span class="text-[10px] text-slate-400 block">Demo players &amp; chars &middot; test servers only</span>
                                 </div>
                                 <i data-lucide="download" class="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform"></i>
                             </a>
@@ -1032,7 +1043,7 @@
                                 <li>Click <strong>Import</strong>, choose <strong class="text-white">aether_schema.sql</strong> and click <strong>Import</strong>.</li>
                                 <li>Next, choose <strong class="text-white">aether_seeders.sql</strong> and click <strong>Import</strong>.</li>
                                 <li>Then click on your <strong>Ragnarok Game Database</strong> (<code class="text-emerald-300 font-mono" x-text="roDbDatabase"></code>) on the left sidebar.</li>
-                                <li>Click <strong>Import</strong>, choose <strong class="text-emerald-300">ragnarok_seeders.sql</strong> and click <strong>Import</strong> (creates starter game accounts in `login`).</li>
+                                <li><strong>Optional, test servers only:</strong> import <strong class="text-emerald-300">ragnarok_seeders.sql</strong> for demo players and characters. Skip this on a live server: it uses account IDs 2000000+, which belong to your real players.</li>
                             </ol>
                         </div>
 
@@ -1107,7 +1118,7 @@
 
                         <div x-show="adminType === 'create_new_account'">
                             <label class="block font-semibold text-slate-300 mb-1">Admin Password <span class="text-red-400">*</span></label>
-                            <input type="password" x-model="adminPassword" @input="statusError = ''" class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-100" placeholder="Minimum 6 characters">
+                            <input type="password" x-model="adminPassword" @input="statusError = ''" class="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-100" placeholder="Minimum 8 characters" minlength="8" autocomplete="new-password">
                         </div>
                     </div>
 
@@ -1155,7 +1166,7 @@
                         <div class="flex justify-between items-center">
                             <span class="text-slate-500">Admin Password:</span>
                             <span class="font-mono text-emerald-400 font-bold select-all bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/30"
-                                  x-text="adminType === 'create_new_account' ? (adminPassword || 'Admin1234!') : '(Your In-Game Account Password)'"></span>
+                                  x-text="adminType === 'create_new_account' ? '(the password you entered)' : '(your in-game account password)'"></span>
                         </div>
                     </div>
 

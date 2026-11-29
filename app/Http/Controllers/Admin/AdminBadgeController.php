@@ -63,7 +63,11 @@ class AdminBadgeController extends Controller
                 File::makeDirectory($dir, 0755, true);
             }
             $file = $request->file('icon_file');
-            $filename = Str::slug($validated['name']) . '-' . time() . '.' . $file->getClientOriginalExtension();
+            $ext = match ($file->getMimeType()) {
+                'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp',
+                default => abort(422, 'Badge icons must be JPG, PNG, GIF or WebP images.'),
+            };
+            $filename = Str::slug($validated['name']) . '-' . time() . '.' . $ext;
             $file->move($dir, $filename);
             $iconValue = 'uploads/badges/' . $filename;
         }
@@ -121,7 +125,11 @@ class AdminBadgeController extends Controller
                 File::makeDirectory($dir, 0755, true);
             }
             $file = $request->file('icon_file');
-            $filename = Str::slug($validated['name']) . '-' . time() . '.' . $file->getClientOriginalExtension();
+            $ext = match ($file->getMimeType()) {
+                'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp',
+                default => abort(422, 'Badge icons must be JPG, PNG, GIF or WebP images.'),
+            };
+            $filename = Str::slug($validated['name']) . '-' . time() . '.' . $ext;
             $file->move($dir, $filename);
             $iconValue = 'uploads/badges/' . $filename;
         }

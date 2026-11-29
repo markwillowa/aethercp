@@ -229,9 +229,15 @@ class PreRegistrationController extends Controller
 
         $leaderReg = $this->resolveCurrentRegistration($campaign);
         if (!$leaderReg && !empty($validated['leader_registration_code'])) {
+            // Registration codes are sequential, so a code alone proves nothing: it must come with
+            // the email that registration was made with (case-insensitive).
             $leaderReg = PreRegistration::where('campaign_id', $campaign->id)
                 ->where('registration_code', trim($validated['leader_registration_code']))
+                ->whereRaw('LOWER(email) = ?', [strtolower(trim($validated['contact_email']))])
                 ->first();
+            if (!$leaderReg) {
+                return back()->withInput()->with('error', 'That registration code does not match the contact email. Use the email you pre-registered with, or leave the code empty.');
+            }
         }
 
         if ($request->hasFile('emblem')) {

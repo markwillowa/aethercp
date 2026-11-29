@@ -88,8 +88,8 @@
         </button>
         @foreach($categories as $cat)
             @php $catCount = count(array_filter($galleryItems, fn($i) => strtolower($i['category'] ?? '') === strtolower($cat))); @endphp
-            <button type="button" @click="selectedCategory = '{{ strtolower($cat) }}'" 
-                    :class="selectedCategory === '{{ strtolower($cat) }}' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'"
+            <button type="button" @click="selectedCategory = @js(strtolower($cat))" 
+                    :class="selectedCategory === @js(strtolower($cat)) ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white'"
                     class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">
                 {{ $cat }} ({{ $catCount }})
             </button>
@@ -99,7 +99,7 @@
     <!-- Screenshots Grid / Table -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         @forelse($galleryItems as $item)
-            <div x-show="selectedCategory === 'all' || selectedCategory === '{{ strtolower($item['category'] ?? '') }}'"
+            <div x-show="selectedCategory === 'all' || selectedCategory === @js(strtolower($item['category'] ?? ''))"
                  class="bg-slate-900/80 border border-slate-800 rounded-2xl overflow-hidden flex flex-col justify-between group shadow-lg transition-all hover:border-slate-700">
                 
                 <!-- Image Header -->

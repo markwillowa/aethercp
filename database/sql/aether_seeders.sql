@@ -332,18 +332,16 @@ INSERT INTO `reward_definitions` (`id`, `name`, `category`, `trigger_type`, `bad
 -- -----------------------------------------------------
 -- Dumping data for table `users`
 -- -----------------------------------------------------
-INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (1, 2000001, 'admin', 'admin', 'admin@freynix.local', NULL, '$2y$12$c2mMru7P1PFWz.s3K8.DMOl8khf9DHFYZRFq.LySx/xucNSif2W.2', 'admin', NULL, '127.0.0.1', '2026-11-24 22:12:35', 1, NULL, '2026-11-23 01:52:24', '2026-11-24 22:12:35');
-INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (2, 2000000, 'malda009', 'Server Owner', 'owner@freynix.local', NULL, '$2y$12$2d/WFYZcEKK3ow1Hvfxj0OXi/oHEY/qJF2jUMJMiCB.koyrK1vg7W', 'admin', NULL, NULL, NULL, 1, NULL, '2026-11-23 10:29:51', '2026-11-23 08:43:58');
-INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (3, 2000002, 'rune_smith', 'rune_smith', 'runesmith@aether.local', NULL, '$2y$12$.0th7gp3EQDHCFPTqJEfwuuSBTL0EnSOFUCc4iHca0VRIU0fCW.yW', 'user', NULL, NULL, NULL, 1, NULL, '2026-11-24 18:12:05', '2026-11-24 18:12:05');
-INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (4, 2000003, 'kafra_trader', 'kafra_trader', 'trader@aether.local', NULL, '$2y$12$ppA1bwNqnLfnA.1Hf9Yt2uNsUEIJ9KvBqWqiR0/71vi6IXMrbLG3m', 'user', NULL, NULL, NULL, 1, NULL, '2026-11-24 18:12:05', '2026-11-24 18:12:05');
-INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (5, 2000004, 'card_collector', 'card_collector', 'cards@aether.local', NULL, '$2y$12$HDKMuHcAsDkcsU3gz2bsEOpmfpvrpIxrp0R6REJNiS1n7mhMrRXeO', 'user', NULL, NULL, NULL, 1, NULL, '2026-11-24 18:12:06', '2026-11-24 18:12:06');
-INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (6, 2000005, 'alchemist_pro', 'alchemist_pro', 'alchemist@aether.local', NULL, '$2y$12$m7DVi6scCTzYc2G0yBnN0.qQr.As4HXIfZ96rgh4FkbXWRVLLsrXq', 'user', NULL, NULL, NULL, 1, NULL, '2026-11-24 18:12:06', '2026-11-24 18:12:06');
+INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (2, 2000002, 'rune_smith', 'rune_smith', 'runesmith@aether.local', NULL, '$2y$12$.0th7gp3EQDHCFPTqJEfwuuSBTL0EnSOFUCc4iHca0VRIU0fCW.yW', 'user', NULL, NULL, NULL, 1, NULL, '2026-11-24 18:12:05', '2026-11-24 18:12:05');
+INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (3, 2000003, 'kafra_trader', 'kafra_trader', 'trader@aether.local', NULL, '$2y$12$ppA1bwNqnLfnA.1Hf9Yt2uNsUEIJ9KvBqWqiR0/71vi6IXMrbLG3m', 'user', NULL, NULL, NULL, 1, NULL, '2026-11-24 18:12:05', '2026-11-24 18:12:05');
+INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (4, 2000004, 'card_collector', 'card_collector', 'cards@aether.local', NULL, '$2y$12$HDKMuHcAsDkcsU3gz2bsEOpmfpvrpIxrp0R6REJNiS1n7mhMrRXeO', 'user', NULL, NULL, NULL, 1, NULL, '2026-11-24 18:12:06', '2026-11-24 18:12:06');
+INSERT INTO `users` (`id`, `account_id`, `username`, `name`, `email`, `email_verified_at`, `password`, `role`, `avatar`, `last_login_ip`, `last_login_at`, `is_active`, `remember_token`, `created_at`, `updated_at`) VALUES (5, 2000005, 'alchemist_pro', 'alchemist_pro', 'alchemist@aether.local', NULL, '$2y$12$m7DVi6scCTzYc2G0yBnN0.qQr.As4HXIfZ96rgh4FkbXWRVLLsrXq', 'user', NULL, NULL, NULL, 1, NULL, '2026-11-24 18:12:06', '2026-11-24 18:12:06');
 
 -- -----------------------------------------------------
 -- Dumping data for table `news`
 -- -----------------------------------------------------
-INSERT INTO `news` (`id`, `title`, `slug`, `category`, `summary`, `content`, `author_id`, `author_name`, `is_pinned`, `is_published`, `published_at`, `created_at`, `updated_at`) VALUES (1, 'Welcome to AetherCP – Next-Gen Ragnarok Control Panel', 'welcome-to-aethercp', 'announcement', 'We are proud to introduce AetherCP, engineered with modern PHP, blazing-fast responsive UI, and full emulator integration.', '## Welcome Adventurers!\n\nAetherCP provides seamless access to your game accounts, real-time leaderboards, character unstuck tools, and item lookups.\n\n### Server Specifications:\n- **Base / Job Rates:** 1000x / 1000x\n- **Item Drop Rates:** 100x\n- **Episode:** 19 – Land of the Snow (Renewal)\n- **Max Level:** 260 / 55\n\nJoin our official community Discord to stay updated with guild sieges and weekly maintenance schedules!', 1, 'Administrator', 1, 1, '2026-11-23 01:52:24', '2026-11-23 01:52:24', '2026-11-23 01:52:24');
-INSERT INTO `news` (`id`, `title`, `slug`, `category`, `summary`, `content`, `author_id`, `author_name`, `is_pinned`, `is_published`, `published_at`, `created_at`, `updated_at`) VALUES (2, 'Server Maintenance & Renewal Update Notes', 'server-maintenance-update-notes', 'update', 'Review the latest balance changes, War of Emperium castle schedule, and new dungeon instances.', '### Update Highlights:\n1. **Trait Stats & 4th Jobs:** Full balance adjustments.\n2. **War of Emperium:** Castle schedule updated for Wednesday & Saturday nights.\n3. **Item Database:** Updated with latest instance gears and cards.', 1, 'Staff', 0, 1, '2026-11-22 01:52:24', '2026-11-22 01:52:24', '2026-11-22 01:52:24');
+INSERT INTO `news` (`id`, `title`, `slug`, `category`, `summary`, `content`, `author_id`, `author_name`, `is_pinned`, `is_published`, `published_at`, `created_at`, `updated_at`) VALUES (1, 'Welcome to AetherCP – Next-Gen Ragnarok Control Panel', 'welcome-to-aethercp', 'announcement', 'We are proud to introduce AetherCP, engineered with modern PHP, blazing-fast responsive UI, and full emulator integration.', '## Welcome Adventurers!\n\nAetherCP provides seamless access to your game accounts, real-time leaderboards, character unstuck tools, and item lookups.\n\n### Server Specifications:\n- **Base / Job Rates:** 1000x / 1000x\n- **Item Drop Rates:** 100x\n- **Episode:** 19 – Land of the Snow (Renewal)\n- **Max Level:** 260 / 55\n\nJoin our official community Discord to stay updated with guild sieges and weekly maintenance schedules!', NULL, 'Administrator', 1, 1, '2026-11-23 01:52:24', '2026-11-23 01:52:24', '2026-11-23 01:52:24');
+INSERT INTO `news` (`id`, `title`, `slug`, `category`, `summary`, `content`, `author_id`, `author_name`, `is_pinned`, `is_published`, `published_at`, `created_at`, `updated_at`) VALUES (2, 'Server Maintenance & Renewal Update Notes', 'server-maintenance-update-notes', 'update', 'Review the latest balance changes, War of Emperium castle schedule, and new dungeon instances.', '### Update Highlights:\n1. **Trait Stats & 4th Jobs:** Full balance adjustments.\n2. **War of Emperium:** Castle schedule updated for Wednesday & Saturday nights.\n3. **Item Database:** Updated with latest instance gears and cards.', NULL, 'Staff', 0, 1, '2026-11-22 01:52:24', '2026-11-22 01:52:24', '2026-11-22 01:52:24');
 
 -- -----------------------------------------------------
 -- Dumping data for table `downloads`
@@ -356,18 +354,18 @@ INSERT INTO `downloads` (`id`, `title`, `category`, `version`, `file_size`, `url
 -- Dumping data for table `marketplace_items`
 -- -----------------------------------------------------
 INSERT INTO `marketplace_items` (`id`, `user_id`, `account_id`, `char_id`, `nameid`, `item_name`, `amount`, `equip`, `identify`, `refine`, `attribute`, `card0`, `card1`, `card2`, `card3`, `expire_time`, `bound`, `unique_id`, `item_type`, `status`, `deposited_at`, `created_at`, `updated_at`) VALUES
-(101, 3, 2000002, 150002, 1119, 'Tsurugi', 1, 0, 1, 8, 0, 4105, 4105, 0, 0, 0, 0, 0, 'Weapon', 'listed', NOW(), NOW(), NOW()),
-(102, 3, 2000002, 150002, 1123, 'Haedonggum', 1, 0, 1, 9, 0, 0, 0, 0, 0, 0, 0, 0, 'Weapon', 'listed', NOW(), NOW(), NOW()),
-(103, 4, 2000003, 150003, 1704, 'Composite Bow', 1, 0, 1, 10, 0, 4003, 4003, 4003, 4003, 0, 0, 0, 'Weapon', 'listed', NOW(), NOW(), NOW()),
-(104, 4, 2000003, 150003, 2357, 'Valkyrian Armor', 1, 0, 1, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Armor', 'listed', NOW(), NOW(), NOW()),
-(105, 3, 2000002, 150002, 2101, 'Guard', 1, 0, 1, 6, 0, 4054, 0, 0, 0, 0, 0, 0, 'Armor', 'listed', NOW(), NOW(), NOW()),
-(106, 4, 2000003, 150003, 2256, 'Elven Ears', 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Armor', 'listed', NOW(), NOW(), NOW()),
-(107, 5, 2000004, 150004, 4142, 'Ghostring Card', 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Card', 'listed', NOW(), NOW(), NOW()),
-(108, 5, 2000004, 150004, 4001, 'Poring Card', 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Card', 'listed', NOW(), NOW(), NOW()),
-(109, 5, 2000004, 150004, 4122, 'Raydric Card', 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Card', 'listed', NOW(), NOW(), NOW()),
-(110, 6, 2000005, 150005, 607, 'Yggdrasil Berry', 50, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Consumable', 'listed', NOW(), NOW(), NOW()),
-(111, 6, 2000005, 150005, 504, 'White Potion', 200, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Consumable', 'listed', NOW(), NOW(), NOW()),
-(112, 6, 2000005, 150005, 984, 'Oridecon', 50, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Etc', 'listed', NOW(), NOW(), NOW())
+(101, 2, 2000002, 150002, 1119, 'Tsurugi', 1, 0, 1, 8, 0, 4105, 4105, 0, 0, 0, 0, 0, 'Weapon', 'listed', NOW(), NOW(), NOW()),
+(102, 2, 2000002, 150002, 1123, 'Haedonggum', 1, 0, 1, 9, 0, 0, 0, 0, 0, 0, 0, 0, 'Weapon', 'listed', NOW(), NOW(), NOW()),
+(103, 3, 2000003, 150003, 1704, 'Composite Bow', 1, 0, 1, 10, 0, 4003, 4003, 4003, 4003, 0, 0, 0, 'Weapon', 'listed', NOW(), NOW(), NOW()),
+(104, 3, 2000003, 150003, 2357, 'Valkyrian Armor', 1, 0, 1, 7, 0, 0, 0, 0, 0, 0, 0, 0, 'Armor', 'listed', NOW(), NOW(), NOW()),
+(105, 2, 2000002, 150002, 2101, 'Guard', 1, 0, 1, 6, 0, 4054, 0, 0, 0, 0, 0, 0, 'Armor', 'listed', NOW(), NOW(), NOW()),
+(106, 3, 2000003, 150003, 2256, 'Elven Ears', 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Armor', 'listed', NOW(), NOW(), NOW()),
+(107, 4, 2000004, 150004, 4142, 'Ghostring Card', 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Card', 'listed', NOW(), NOW(), NOW()),
+(108, 4, 2000004, 150004, 4001, 'Poring Card', 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Card', 'listed', NOW(), NOW(), NOW()),
+(109, 4, 2000004, 150004, 4122, 'Raydric Card', 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Card', 'listed', NOW(), NOW(), NOW()),
+(110, 5, 2000005, 150005, 607, 'Yggdrasil Berry', 50, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Consumable', 'listed', NOW(), NOW(), NOW()),
+(111, 5, 2000005, 150005, 504, 'White Potion', 200, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Consumable', 'listed', NOW(), NOW(), NOW()),
+(112, 5, 2000005, 150005, 984, 'Oridecon', 50, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'Etc', 'listed', NOW(), NOW(), NOW())
 ON DUPLICATE KEY UPDATE
     `item_name` = VALUES(`item_name`),
     `status` = VALUES(`status`),
@@ -377,18 +375,18 @@ ON DUPLICATE KEY UPDATE
 -- Dumping data for table `marketplace_listings`
 -- -----------------------------------------------------
 INSERT INTO `marketplace_listings` (`id`, `listing_code`, `item_id`, `seller_user_id`, `seller_account_id`, `seller_char_id`, `seller_char_name`, `currency_type`, `unit_price`, `total_price`, `quantity`, `remaining_quantity`, `duration_hours`, `status`, `expires_at`, `created_at`, `updated_at`) VALUES
-(101, 'MKT-TSURUGI8Z', 101, 3, 2000002, 150002, 'RuneSmith', 'zeny', 2500000, 2500000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(102, 'MKT-HAEDONG9Z', 102, 3, 2000002, 150002, 'RuneSmith', 'zeny', 4800000, 4800000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(103, 'MKT-QUADHYDRA', 103, 4, 2000003, 150003, 'KafraTrader', 'zeny', 7500000, 7500000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(104, 'MKT-VALKARM7Z', 104, 4, 2000003, 150003, 'KafraTrader', 'zeny', 12000000, 12000000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(105, 'MKT-CRANGUAR6', 105, 3, 2000002, 150002, 'RuneSmith', 'zeny', 1800000, 1800000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(106, 'MKT-ELVEARSCP', 106, 4, 2000003, 150003, 'KafraTrader', 'cashpoints', 150, 150, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(107, 'MKT-GHOSTRING', 107, 5, 2000004, 150004, 'CardCollector', 'zeny', 25000000, 25000000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(108, 'MKT-PORINGCRD', 108, 5, 2000004, 150004, 'CardCollector', 'zeny', 50000, 50000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(109, 'MKT-RAYDRICRD', 109, 5, 2000004, 150004, 'CardCollector', 'zeny', 3200000, 3200000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(110, 'MKT-YGGDBERRY', 110, 6, 2000005, 150005, 'AlchemistPro', 'cashpoints', 25, 1250, 50, 50, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(111, 'MKT-WHITEPOTN', 111, 6, 2000005, 150005, 'AlchemistPro', 'zeny', 1200, 240000, 200, 200, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
-(112, 'MKT-ORIDECONX', 112, 6, 2000005, 150005, 'AlchemistPro', 'zeny', 45000, 2250000, 50, 50, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW())
+(101, 'MKT-TSURUGI8Z', 101, 2, 2000002, 150002, 'RuneSmith', 'zeny', 2500000, 2500000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(102, 'MKT-HAEDONG9Z', 102, 2, 2000002, 150002, 'RuneSmith', 'zeny', 4800000, 4800000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(103, 'MKT-QUADHYDRA', 103, 3, 2000003, 150003, 'KafraTrader', 'zeny', 7500000, 7500000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(104, 'MKT-VALKARM7Z', 104, 3, 2000003, 150003, 'KafraTrader', 'zeny', 12000000, 12000000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(105, 'MKT-CRANGUAR6', 105, 2, 2000002, 150002, 'RuneSmith', 'zeny', 1800000, 1800000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(106, 'MKT-ELVEARSCP', 106, 3, 2000003, 150003, 'KafraTrader', 'cashpoints', 150, 150, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(107, 'MKT-GHOSTRING', 107, 4, 2000004, 150004, 'CardCollector', 'zeny', 25000000, 25000000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(108, 'MKT-PORINGCRD', 108, 4, 2000004, 150004, 'CardCollector', 'zeny', 50000, 50000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(109, 'MKT-RAYDRICRD', 109, 4, 2000004, 150004, 'CardCollector', 'zeny', 3200000, 3200000, 1, 1, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(110, 'MKT-YGGDBERRY', 110, 5, 2000005, 150005, 'AlchemistPro', 'cashpoints', 25, 1250, 50, 50, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(111, 'MKT-WHITEPOTN', 111, 5, 2000005, 150005, 'AlchemistPro', 'zeny', 1200, 240000, 200, 200, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW()),
+(112, 'MKT-ORIDECONX', 112, 5, 2000005, 150005, 'AlchemistPro', 'zeny', 45000, 2250000, 50, 50, 168, 'active', DATE_ADD(NOW(), INTERVAL 7 DAY), NOW(), NOW())
 ON DUPLICATE KEY UPDATE
     `unit_price` = VALUES(`unit_price`),
     `remaining_quantity` = VALUES(`remaining_quantity`),

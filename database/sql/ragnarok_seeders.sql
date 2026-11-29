@@ -10,17 +10,15 @@ START TRANSACTION;
 
 -- -----------------------------------------------------
 -- Dumping starter game accounts for table `login`
--- Default passwords:
---   admin    -> Admin1234!
---   malda009 -> Maki0913$
---   s1       -> athena
---   players  -> Password123!
+-- DEMO DATA FOR LOCAL / TEST SERVERS ONLY. These rows use account IDs 2000000-2000005,
+-- which rAthena also assigns to the first real accounts, so never import this into a live game database.
+-- No administrator or GM account is seeded: create your admin through the installer.
+-- Demo players (group 0) use the password documented in README.md.
 -- -----------------------------------------------------
 
 INSERT INTO `login` (`account_id`, `userid`, `user_pass`, `sex`, `email`, `group_id`, `state`, `unban_time`, `expiration_time`, `logincount`, `lastlogin`, `last_ip`, `birthdate`, `character_slots`, `pincode`, `pincode_change`, `vip_time`, `old_group`, `web_auth_token`, `web_auth_token_enabled`) VALUES
 (1, 's1', 'athena', 'M', 'athena@athena.com', 0, 0, 0, 0, 0, NULL, '127.0.0.1', '2000-01-01', 9, '', 0, 0, 0, NULL, 0),
-(2000000, 'admin', 'Admin1234!', 'M', 'admin@freynix.local', 99, 0, 0, 0, 5, NOW(), '127.0.0.1', '1990-01-01', 9, '', 0, 0, 0, NULL, 0),
-(2000001, 'malda009', 'Maki0913$', 'M', 'owner@freynix.local', 99, 0, 0, 0, 1, NOW(), '127.0.0.1', '1995-09-13', 9, '', 0, 0, 0, NULL, 0),
+(2000000, 'aether_knight', 'Password123!', 'M', 'knight@aether.local', 0, 0, 0, 0, 0, NULL, '127.0.0.1', '2000-01-01', 9, '', 0, 0, 0, NULL, 0),
 (2000002, 'rune_smith', 'Password123!', 'M', 'runesmith@aether.local', 0, 0, 0, 0, 0, NULL, '127.0.0.1', '2000-01-01', 9, '', 0, 0, 0, NULL, 0),
 (2000003, 'kafra_trader', 'Password123!', 'F', 'trader@aether.local', 0, 0, 0, 0, 0, NULL, '127.0.0.1', '2000-01-01', 9, '', 0, 0, 0, NULL, 0),
 (2000004, 'card_collector', 'Password123!', 'M', 'cards@aether.local', 0, 0, 0, 0, 0, NULL, '127.0.0.1', '2000-01-01', 9, '', 0, 0, 0, NULL, 0),
@@ -52,7 +50,6 @@ ON DUPLICATE KEY UPDATE
 
 INSERT INTO `acc_reg_num` (`account_id`, `key`, `index`, `value`) VALUES
 (2000000, '#CASHPOINTS', 0, 50000),
-(2000001, '#CASHPOINTS', 0, 50000),
 (2000002, '#CASHPOINTS', 0, 50000),
 (2000003, '#CASHPOINTS', 0, 50000),
 (2000004, '#CASHPOINTS', 0, 50000),

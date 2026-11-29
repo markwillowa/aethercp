@@ -162,8 +162,8 @@ class DonationController extends Controller
             Log::warning('PayPal IPN handshake request failed: ' . $e->getMessage());
         }
 
-        // In test environments or simulation where outbound network is mocked/offline, allow validation
-        if (!$isValid && app()->environment('testing', 'local') && ($request->input('test_ipn') || $isSandbox)) {
+        // Automated tests run without network access. Never skipped anywhere else (APP_ENV=local included).
+        if (!$isValid && app()->environment('testing') && $request->input('test_ipn')) {
             $isValid = true;
         }
 
@@ -172,16 +172,16 @@ class DonationController extends Controller
             return response('INVALID', 400);
         }
 
-        // 2. Process Completed Payment
-        $paymentStatus = $request->input('payment_status');
+        // 2. The payment must be for this shop's PayPal account
+        $paymentStatus = (string) $request->input('payment_status');
         $donationId = $request->input('custom');
         $invoice = $request->input('invoice');
-        $txnId = $request->input('txn_id');
-        $receiverEmail = strtolower(trim($request->input('receiver_email', '')));
-        $configuredEmail = strtolower(trim(SiteSetting::get('paypal_email', '')));
+        $txnId = trim((string) $request->input('txn_id'));
+        $receiverEmail = strtolower(trim((string) $request->input('receiver_email', '')));
+        $configuredEmail = strtolower(trim((string) SiteSetting::get('paypal_email', '')));
 
-        if (!empty($configuredEmail) && !empty($receiverEmail) && $receiverEmail !== $configuredEmail) {
-            Log::warning("PayPal IPN receiver email mismatch: expected {$configuredEmail}, received {$receiverEmail}");
+        if ($configuredEmail === '' || $receiverEmail !== $configuredEmail) {
+            Log::warning("PayPal IPN receiver email mismatch: expected [{$configuredEmail}], received [{$receiverEmail}]");
             return response('RECEIVER_MISMATCH', 400);
         }
 
@@ -199,30 +199,57 @@ class DonationController extends Controller
             return response('DONATION_NOT_FOUND', 404);
         }
 
-        // Check if already approved (idempotency guard)
-        if ($donation->status === 'approved') {
-            Log::info("PayPal IPN: Donation #{$donation->id} already approved previously.");
-            return response('ALREADY_PROCESSED', 200);
-        }
-
         if ($paymentStatus === 'Completed') {
-            $donation->update([
-                'status' => 'approved',
-                'transaction_reference' => $txnId ?: $donation->transaction_reference,
-                'payer_email' => $request->input('payer_email'),
-                'payer_id' => $request->input('payer_id'),
-                'ipn_data' => json_encode($rawPost),
-                'verified_at' => now(),
-            ]);
+            // 3. The paid amount and currency must cover this donation (a buyer can otherwise send their own
+            //    cheaper checkout with the same custom/invoice and receive a genuine VERIFIED notification)
+            $paidCents = (int) round(((float) $request->input('mc_gross', 0)) * 100);
+            $dueCents = (int) round(((float) $donation->amount) * 100);
+            $paidCurrency = strtoupper(trim((string) $request->input('mc_currency', '')));
+            $dueCurrency = strtoupper((string) ($donation->currency ?: 'USD'));
 
-            // 3. Fulfill in-game rewards automatically
+            if ($paidCurrency !== $dueCurrency || $paidCents < $dueCents) {
+                Log::warning("PayPal IPN amount mismatch for donation #{$donation->id}: paid {$paidCents} {$paidCurrency}, due {$dueCents} {$dueCurrency}");
+                return response('AMOUNT_MISMATCH', 400);
+            }
+
+            if ($txnId === '') {
+                return response('MISSING_TXN', 400);
+            }
+
+            // 4. One PayPal transaction can only ever pay for one donation
+            $txnUsedElsewhere = Donation::where('transaction_reference', $txnId)->where('id', '!=', $donation->id)->exists();
+            if ($txnUsedElsewhere) {
+                Log::warning("PayPal IPN txn_id {$txnId} already used by another donation; ignoring for #{$donation->id}");
+                return response('DUPLICATE_TXN', 200);
+            }
+
+            // 5. Approve atomically: only a pending donation moves to approved, exactly once,
+            //    even if PayPal (or an attacker) delivers the notification several times in parallel
+            $approved = Donation::where('id', $donation->id)
+                ->where('status', 'pending')
+                ->update([
+                    'status' => 'approved',
+                    'transaction_reference' => $txnId,
+                    'payer_email' => $request->input('payer_email'),
+                    'payer_id' => $request->input('payer_id'),
+                    'ipn_data' => json_encode($rawPost),
+                    'verified_at' => now(),
+                ]);
+
+            if ($approved !== 1) {
+                Log::info("PayPal IPN: Donation #{$donation->id} is {$donation->status}; not re-approving.");
+                return response('ALREADY_PROCESSED', 200);
+            }
+
+            // 6. Fulfill in-game rewards automatically
+            $donation->refresh();
             $fulfillment = $rewardService->fulfillDonation($donation);
 
             Log::info("PayPal IPN: Donation #{$donation->id} approved and rewards fulfilled automatically.", $fulfillment);
             return response('OK', 200);
         }
 
-        if (in_array($paymentStatus, ['Refunded', 'Reversed'])) {
+        if (in_array($paymentStatus, ['Refunded', 'Reversed'], true)) {
             $donation->update([
                 'status' => 'refunded',
                 'ipn_data' => json_encode($rawPost),

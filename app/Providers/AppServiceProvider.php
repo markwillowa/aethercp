@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use App\Services\Install\InstallationManager;
 use App\Services\Theme\ThemeManager;
 
 class AppServiceProvider extends ServiceProvider
@@ -12,7 +13,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        // If no .env file exists (fresh upload or fresh installation), automatically initialize .env from .env.example
+        // Fresh upload / fresh install: create .env from .env.example and make sure it has a real,
+        // unique APP_KEY (generated here and saved, never a shared default).
         $envPath = base_path('.env');
         if (!file_exists($envPath)) {
             $examplePath = base_path('.env.example');
@@ -21,19 +23,12 @@ class AppServiceProvider extends ServiceProvider
             } else {
                 @file_put_contents($envPath, "APP_NAME=\"AetherCP\"\nAPP_ENV=production\nAPP_DEBUG=false\nSESSION_DRIVER=file\nCACHE_STORE=file\n");
             }
-            // Generate a secure 32-byte base64 application key
+        }
+        if (empty(config('app.key')) && is_writable($envPath)) {
             try {
-                $randomKey = 'base64:' . base64_encode(random_bytes(32));
-                $envContent = file_exists($envPath) ? file_get_contents($envPath) : '';
-                if (preg_match('/^APP_KEY=[^\r\n]*/m', $envContent)) {
-                    $envContent = preg_replace('/^APP_KEY=[^\r\n]*/m', 'APP_KEY=' . $randomKey, $envContent);
-                } else {
-                    $envContent .= "\nAPP_KEY=" . $randomKey . "\n";
-                }
-                @file_put_contents($envPath, $envContent);
-                config(['app.key' => $randomKey]);
+                (new InstallationManager())->ensureAppKey($envPath);
             } catch (\Throwable $e) {
-                // Keep default fallback
+                // Falls through to the installer-only temporary key in boot()
             }
         }
 
@@ -45,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
             ]);
         }
 
+        $this->app->scoped(InstallationManager::class);
+
         $this->app->singleton(ThemeManager::class, function () {
             return new ThemeManager();
         });
@@ -55,9 +52,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(ThemeManager $themeManager): void
     {
-        // Safe fallback runtime encryption key if APP_KEY is empty (enables web installer on fresh shared hosting)
-        if (empty(config('app.key'))) {
-            config(['app.key' => 'base64:c3RhdGljLWZhbGxiYWNrLWtleS1mb3ItaW5zdGFsbGF0aW9uLTEyMzQ1Nzg=']);
+        // .env could not be written (read-only upload): let the installer page run on a temporary,
+        // per-process random key. Once installed, a missing APP_KEY is a hard error rather than a shared default.
+        if (empty(config('app.key')) && !file_exists(storage_path('installed'))) {
+            config(['app.key' => 'base64:' . base64_encode(random_bytes(32))]);
         }
 
         // Dynamically synchronize runtime configuration from database site_settings

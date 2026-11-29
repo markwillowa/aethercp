@@ -36,26 +36,46 @@ class AuthController extends Controller
 
         $loginInput = trim($request->input('username'));
         $password = $request->input('password');
+        $isEmail = str_contains($loginInput, '@');
+        $invalid = fn () => throw ValidationException::withMessages([
+            'username' => ['These credentials do not match our records.'],
+        ]);
 
-        // Check if there is a local web user (by username or email)
-        $localUser = User::where('username', $loginInput)
-            ->orWhere('email', $loginInput)
-            ->first();
-
-        // Check emulator game account (by username or email)
-        $gameAccount = $this->accounts->findByUsername($loginInput)
-            ?? $this->accounts->findByEmail($loginInput);
-
-        // If game account not found directly by input, try finding by local user's account_id
-        if (!$gameAccount && $localUser && $localUser->account_id) {
-            $gameAccount = $this->accounts->findById($localUser->account_id);
+        // 1. Resolve exactly one identity. Username matches win; an email only counts when it is
+        //    unambiguous, because rAthena allows many game accounts to share one (e.g. a@a.com).
+        $localUser = User::where('username', $loginInput)->first();
+        if (!$localUser && $isEmail) {
+            $byEmail = User::where('email', $loginInput)->limit(2)->get();
+            $localUser = $byEmail->count() === 1 ? $byEmail->first() : null;
         }
 
-        // Verify that at least one record exists
+        $gameAccount = null;
+        if ($localUser && $localUser->account_id) {
+            // A linked web account always uses its own game account and is never re-linked
+            $gameAccount = $this->accounts->findById((int) $localUser->account_id);
+        } elseif ($localUser) {
+            // An unlinked web account may only pair with the game account of the same username
+            $gameAccount = $this->accounts->findByUsername($localUser->username);
+        } else {
+            // No web account yet: a game username, or an email used by exactly one game account
+            $gameAccount = $this->accounts->findByUsername($loginInput);
+            if (!$gameAccount && $isEmail) {
+                $count = $this->accounts->countByEmail($loginInput);
+                if ($count > 1) {
+                    throw ValidationException::withMessages([
+                        'username' => ['Several game accounts use this email. Please sign in with your username.'],
+                    ]);
+                }
+                $gameAccount = $count === 1 ? $this->accounts->findByEmail($loginInput) : null;
+            }
+            // A game account that already belongs to a web account logs in as that web account
+            if ($gameAccount) {
+                $localUser = User::where('account_id', $gameAccount->account_id)->first();
+            }
+        }
+
         if (!$gameAccount && !$localUser) {
-            throw ValidationException::withMessages([
-                'username' => ['These credentials do not match our records.'],
-            ]);
+            $invalid();
         }
 
         // Check account suspension / ban if game account exists
@@ -65,18 +85,9 @@ class AuthController extends Controller
             ]);
         }
 
-        // Check password validity
-        $passwordValid = false;
-
-        // 1. Verify against emulator password hasher (MD5, Bcrypt, SHA256, plaintext)
-        if ($gameAccount && $this->hasher->verify($password, $gameAccount->user_pass)) {
-            $passwordValid = true;
-        }
-
-        // 2. Fallback to local Laravel bcrypt password (for web-created or seeded admin users)
-        if (!$passwordValid && $localUser && Hash::check($password, $localUser->password)) {
-            $passwordValid = true;
-        }
+        // 2. Verify the password against that identity only
+        $passwordValid = ($gameAccount && $this->hasher->verify($password, $gameAccount->user_pass))
+            || ($localUser && Hash::check($password, $localUser->password));
 
         if (!$passwordValid) {
             throw ValidationException::withMessages([
@@ -84,12 +95,11 @@ class AuthController extends Controller
             ]);
         }
 
-        // Determine user model to log in
+        // 3. Role: only the emulator's admin group is promoted to web admin
         $user = $localUser;
         $role = $localUser?->role ?? 'user';
-
-        if ($gameAccount) {
-            $role = ($gameAccount->group_id >= (int) config('emulator.gm_level_threshold', 1)) ? 'admin' : $role;
+        if ($gameAccount && (int) $gameAccount->group_id >= (int) config('emulator.admin_group_threshold', 99)) {
+            $role = 'admin';
         }
 
         if (!$user && $gameAccount) {
@@ -104,14 +114,14 @@ class AuthController extends Controller
                 'last_login_ip' => $request->ip(),
                 'last_login_at' => now(),
             ]);
-        } elseif ($user) {
+        } else {
             $updateData = [
                 'last_login_ip' => $request->ip(),
                 'last_login_at' => now(),
+                'role' => $role,
             ];
-            if ($gameAccount) {
+            if ($gameAccount && !$user->account_id) {
                 $updateData['account_id'] = $gameAccount->account_id;
-                $updateData['role'] = $role;
             }
             $user->update($updateData);
         }
